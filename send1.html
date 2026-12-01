@@ -3,19 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' https://tssc13th.github.io data:;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://ipapi.co; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' https://tssc13th.github.io data:;">
 
     <title> 匿名意見投遞 - TSSC13TH 胡台校意見箱</title>
     <link rel="icon" type="image/png" href="tsscblack.png">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="send1.css">
-    
 </head>
 <body>
-    
+    <div style="opacity: 0; position: absolute; top: 0; left: 0; height: 0; width: 0; z-index: -999; pointer-events: none;" aria-hidden="true">
+        <label for="_0x_honey_field">System Validation Token</label>
+        <input type="text" id="_0x_honey_field" name="_0x_honey_field" autocomplete="off" tabindex="-1" value="">
+    </div>
+
     <nav class="navbar">
         <div class="nav-container">
-            <button class="hamburger-btn" onclick="toggleDrawer()" aria-label="開啟選單">
+            <button type="button" class="hamburger-btn" onclick="_0x4a2c()" aria-label="開啟選單">
                 ☰
             </button>
 
@@ -27,7 +30,7 @@
             <div class="nav-menu" id="navDrawer">
                 <div class="drawer-header">
                     <span class="drawer-title">TSSC意見箱</span>
-                    <button type="button" class="close-drawer-btn" onclick="toggleDrawer()" aria-label="關閉選單">✕</button>
+                    <button type="button" class="close-drawer-btn" onclick="_0x4a2c()" aria-label="關閉選單">✕</button>
                 </div>
                 <a href="index.html" class="nav-pill-btn">首頁與須知</a>
                 <a href="replies.html" class="nav-pill-btn">匿名回覆專區</a>
@@ -36,7 +39,7 @@
         </div>
     </nav>
 
-    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+    <div class="drawer-overlay" id="drawerOverlay" onclick="_0x4a2c()"></div>
 
     <header class="hero-header" style="text-align: center; padding: 30px 20px 10px;">
         <h1 style="color: #1e293b; margin-top: 5px;"> 匿名意見投遞</h1>
@@ -75,108 +78,262 @@
     </footer>
 
     <script>
-        function toggleDrawer() {
-            const drawer = document.getElementById('navDrawer');
-            if (drawer) {
-                drawer.classList.toggle('open');
+        (function() {
+            const _0x_u = 'https://script.google.com/macros/s/AKfycbzXZMQ68OM4sQ9ggq-8nvwdPg0Wj0gQ-OTisOfIM47J8Rqg-awccOHszmFvbHJZuMVn/exec';
+            const _0x_k_uid = 'tssc_skynet_uid';
+            const _0x_k_vid = 'tssc_skynet_vid';
+            let _0x_iv = null;
+
+            function _0x_genHex(len) {
+                const chars = '0123456789ABCDEF';
+                let out = '';
+                if (window.crypto && window.crypto.getRandomValues) {
+                    const arr = new Uint8Array(len);
+                    window.crypto.getRandomValues(arr);
+                    for (let i = 0; i < len; i++) {
+                        out += chars[arr[i] % 16];
+                    }
+                    return out;
+                }
+                for (let i = 0; i < len; i++) {
+                    out += chars[Math.floor(Math.random() * 16)];
+                }
+                return out;
             }
-        }
 
-        document.addEventListener('click', function(event) {
-            const drawer = document.getElementById('navDrawer');
-            const hamburgerBtn = document.querySelector('.hamburger-btn');
+            function _0x_initNode() {
+                try {
+                    let uid = sessionStorage.getItem(_0x_k_uid) || localStorage.getItem(_0x_k_uid) || '';
+                    if (!/^Skynet-[A-F0-9]{8}$/i.test(uid)) {
+                        uid = 'Skynet-' + _0x_genHex(8);
+                    }
+                    uid = uid.toUpperCase();
+                    sessionStorage.setItem(_0x_k_uid, uid);
+                    try { localStorage.setItem(_0x_k_uid, uid); } catch (e) {}
 
-            if (drawer && drawer.classList.contains('open')) {
-                if (!drawer.contains(event.target) && !hamburgerBtn.contains(event.target)) {
-                    drawer.classList.remove('open');
+                    let vid = sessionStorage.getItem(_0x_k_vid) || '';
+                    if (!vid) {
+                        vid = 'VID_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+                        sessionStorage.setItem(_0x_k_vid, vid);
+                    }
+
+                    window._0x_uid = uid;
+                    window._0x_vid = vid;
+                } catch (e) {
+                    window._0x_uid = 'Skynet-' + _0x_genHex(8);
+                    window._0x_vid = 'VID_' + Date.now();
                 }
             }
-        });
 
-        const GAS_URL = 'https://script.google.com/macros/s/AKfycbzXZMQ68OM4sQ9ggq-8nvwdPg0Wj0gQ-OTisOfIM47J8Rqg-awccOHszmFvbHJZuMVn/exec';
-        let statusInterval = null;
-
-        function checkSystemStatus() {
-            fetch(`${GAS_URL}?action=checkLockStatus&_t=${Date.now()}`)
-                .then(res => {
-                    if (!res.ok) throw new Error(`HTTP 錯誤 Status: ${res.status}`);
-                    return res.json();
-                })
-                .then(data => {
-                    if (data && typeof data.locked !== 'undefined') {
-                        if (data.locked === true) {
-                            if (statusInterval) clearInterval(statusInterval);
-                            window.location.href = 'lock.html';
-                        } else if (data.maintenance === true) {
-                            if (statusInterval) clearInterval(statusInterval);
-                            window.location.href = 'maintenance.html';
+            async function _0x_syncNet() {
+                if (window._0x_cached_ip) return window._0x_cached_ip;
+                try {
+                    const r = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+                    if (r.ok) {
+                        const j = await r.json();
+                        if (j && j.ip) {
+                            window._0x_cached_ip = String(j.ip).trim();
                         }
                     }
-                })
-                .catch(err => {
-                    console.warn('檢測連線波動，維持現狀:', err.message);
-                });
-        }
-
-        window.onload = function() {
-            checkSystemStatus();
-            statusInterval = setInterval(checkSystemStatus, 10000); 
-        };
-
-        document.getElementById('anonymousForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const assigneeVal = document.getElementById('assignee').value.trim();
-            const contentVal = document.getElementById('content').value.trim();
-
-            if (!contentVal) {
-                alert('請輸入意見內容！');
-                return;
+                } catch (e) {}
+                if (!window._0x_cached_ip) {
+                    window._0x_cached_ip = 'Unknown IP';
+                }
+                if (!window._0x_cached_isp) {
+                    window._0x_cached_isp = 'Unknown ISP';
+                }
+                return window._0x_cached_ip;
             }
 
-            const clientInfo = navigator.userAgent;
+            window._0x_fastFetchIpAndSync = _0x_syncNet;
 
-            const formData = {
-                action: 'addFeedback',
-                type: 'anonymous',
-                name: '匿名',
-                class_name: '',
-                email: '',
-                target_assignee: assigneeVal === '' ? '學生會' : assigneeVal,
-                assignee: assigneeVal === '' ? '學生會' : assigneeVal,
-                category: document.getElementById('category').value,
-                content: contentVal,
-                clientInfo: clientInfo
+            function _0x_meta() {
+                const hEl = document.getElementById('_0x_honey_field');
+                return {
+                    uid: window._0x_uid || '',
+                    vid: window._0x_vid || '',
+                    clientIp: window._0x_cached_ip || 'Unknown IP',
+                    isp: window._0x_cached_isp || 'Unknown ISP',
+                    trap: hEl ? hEl.value : '',
+                    ua: navigator.userAgent,
+                    platform: navigator.platform || 'Unknown',
+                    res: (window.screen ? window.screen.width + 'x' + window.screen.height : '0x0'),
+                    lang: navigator.language || '',
+                    tz: (Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone : '',
+                    ts: new Date().toISOString()
+                };
+            }
+
+            function _0x_trip(code, msg) {
+                if (_0x_iv) {
+                    clearInterval(_0x_iv);
+                    _0x_iv = null;
+                }
+                if (typeof window._0x_nuke === 'function') {
+                    window._0x_nuke(code);
+                    return;
+                }
+                if (typeof window._0x_showF001 === 'function') {
+                    window._0x_showF001();
+                    return;
+                }
+                alert(msg || '安全防禦已觸發，連線已中斷。');
+                window.location.href = 'lock.html';
+            }
+
+            function _0x_guardCheck() {
+                const hEl = document.getElementById('_0x_honey_field');
+                if (hEl && hEl.value.trim() !== '') {
+                    _0x_trip('F303_HONEYPOT', '偵測到異常請求，已中斷連線。');
+                    return false;
+                }
+                if (!window._0x_uid || !/^Skynet-[A-F0-9]{8}$/i.test(window._0x_uid)) {
+                    _0x_trip('F303_INVALID_UID', '裝置識別碼無效，請重新整理。');
+                    return false;
+                }
+                return true;
+            }
+
+            function _0x_statusPoll() {
+                if (!_0x_guardCheck()) return;
+                const q = new URLSearchParams({
+                    action: 'checkLockStatus',
+                    uid: window._0x_uid,
+                    vid: window._0x_vid,
+                    clientIp: window._0x_cached_ip || '',
+                    _t: String(Date.now())
+                });
+
+                fetch(`${_0x_u}?${q.toString()}`, { method: 'GET', cache: 'no-store' })
+                    .then(res => {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (!data) return;
+                        if (data.blocked === true || data.code === 'ERR_BLOCKED') {
+                            _0x_trip('F001_BLOCKED', '目前裝置或網路已被限制存取。');
+                            return;
+                        }
+                        if (data.locked === true || data.status === 'locked') {
+                            if (_0x_iv) clearInterval(_0x_iv);
+                            window.location.href = 'lock.html';
+                            return;
+                        }
+                        if (data.maintenance === true || (data.systemStatus && data.systemStatus.maintenance === true)) {
+                            if (_0x_iv) clearInterval(_0x_iv);
+                            window.location.href = 'maintenance.html';
+                        }
+                    })
+                    .catch(() => {});
+            }
+
+            window._0x4a2c = function() {
+                const drawer = document.getElementById('navDrawer');
+                if (drawer) {
+                    drawer.classList.toggle('open');
+                }
             };
 
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.disabled = true;
-            submitBtn.innerText = '處理中，請稍候...';
-
-            fetch(GAS_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(formData)
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    alert('意見已成功匿名送出！');
-                    document.getElementById('anonymousForm').reset();
-                    window.location.href = 'replies.html';
-                } else {
-                    alert('送出失敗：' + (data.error || '未知錯誤'));
+            document.addEventListener('click', function(ev) {
+                const drawer = document.getElementById('navDrawer');
+                const btn = document.querySelector('.hamburger-btn');
+                if (drawer && drawer.classList.contains('open')) {
+                    if (!drawer.contains(ev.target) && (!btn || !btn.contains(ev.target))) {
+                        drawer.classList.remove('open');
+                    }
                 }
-            })
-            .catch(err => {
-                console.error(err);
-                alert('連線發生錯誤，請稍後再試！');
-            })
-            .finally(() => {
-                submitBtn.disabled = false;
-                submitBtn.innerText = '確認送出';
             });
-        });
+
+            window.addEventListener('load', function() {
+                _0x_initNode();
+                if (!_0x_guardCheck()) return;
+                Promise.race([
+                    _0x_syncNet(),
+                    new Promise(r => setTimeout(r, 1200))
+                ]).finally(() => {
+                    _0x_statusPoll();
+                    _0x_iv = setInterval(_0x_statusPoll, 10000);
+                });
+            });
+
+            const formEl = document.getElementById('anonymousForm');
+            if (formEl) {
+                formEl.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (!_0x_guardCheck()) return;
+
+                    const assigneeVal = document.getElementById('assignee').value.trim();
+                    const categoryVal = document.getElementById('category').value;
+                    const contentVal = document.getElementById('content').value.trim();
+
+                    if (!categoryVal) {
+                        alert('請選擇意見類別！');
+                        return;
+                    }
+                    if (!contentVal) {
+                        alert('請輸入意見內容！');
+                        return;
+                    }
+
+                    const submitBtn = document.getElementById('submitBtn');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerText = '處理中，請稍候...';
+                    }
+
+                    Promise.race([
+                        _0x_syncNet(),
+                        new Promise(r => setTimeout(r, 1000))
+                    ]).then(() => {
+                        const payload = {
+                            action: 'addFeedback',
+                            type: 'anonymous',
+                            name: '匿名',
+                            class_name: '',
+                            email: '',
+                            target_assignee: assigneeVal === '' ? '學生會' : assigneeVal,
+                            assignee: assigneeVal === '' ? '學生會' : assigneeVal,
+                            category: categoryVal,
+                            content: contentVal,
+                            uid: window._0x_uid,
+                            vid: window._0x_vid,
+                            clientIp: window._0x_cached_ip || 'Unknown IP',
+                            isp: window._0x_cached_isp || 'Unknown ISP',
+                            clientInfo: JSON.stringify(_0x_meta())
+                        };
+
+                        return fetch(_0x_u, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify(payload)
+                        });
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data && data.success) {
+                            alert('意見已成功匿名送出！');
+                            formEl.reset();
+                            window.location.href = 'replies.html';
+                        } else if (data && (data.code === 'ERR_BLOCKED' || data.blocked === true)) {
+                            _0x_trip('F001_BLOCKED', data.error || '存取遭到拒絕。');
+                        } else {
+                            alert('送出失敗：' + ((data && data.error) || '未知錯誤'));
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert('連線發生錯誤，請稍後再試！');
+                    })
+                    .finally(() => {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.innerText = '確認送出';
+                        }
+                    });
+                });
+            }
+        })();
     </script>
 </body>
 </html>
