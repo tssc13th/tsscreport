@@ -229,117 +229,34 @@
             const _ep = _g.ep || _c([104,116,116,112,115,58,47,47,115,99,114,105,112,116,46,103,111,111,103,108,101,46,99,111,109,47,109,97,99,114,111,115,47,115,47,65,75,102,121,99,98,122,88,90,77,81,54,56,79,77,52,115,81,57,103,103,113,45,56,110,118,119,100,80,103,48,87,106,48,103,81,45,79,84,105,115,79,102,73,77,52,55,74,56,82,113,103,45,97,119,99,99,79,72,115,122,109,70,118,98,72,74,90,117,77,86,110,47,101,120,101,99]);
             const _cl = _c([52,51,52,48,54,55,55,56,56,53,49,57,45,54,115,54,114,48,49,102,104,104,116,110,50,100,53,50,48,48,104,109,117,50,97,113,115,104,57,118,54,100,116,111,104,46,97,112,112,115,46,103,111,111,103,108,101,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109]);
             const _sk = _c([116,115,115,99,95,103,111,111,103,108,101,95,97,117,116,104]);
-            const _hk = _c([95,48,120,95,104,111,110,101,121,95,102,105,101,108,100]);
 
-            function _t1() {
-                const _el = _d.getElementById(_hk);
-                return {
-                    uid: _w._0x_uid || _c([77,73,83,83,73,78,71,95,85,73,68]),
-                    vid: _w._0x_vid || '',
-                    clientIp: _w._0x_cached_ip || _c([85,110,107,110,111,119,110,32,73,80]),
-                    isp: _w._0x_cached_isp || _c([85,110,107,110,111,119,110,32,73,83,80]),
-                    trap: _el ? _el.value : '',
-                    pageUrl: _w.location.href,
-                    ua: navigator.userAgent,
-                    platform: navigator.platform || _c([85,110,107,110,111,119,110]),
-                    res: _w.screen.width + 'x' + _w.screen.height,
-                    lang: navigator.language,
-                    tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                    ts: new Date().toISOString()
-                };
-            }
-
-            function _t2(_cd) {
-                if (typeof _w._0x_nuke === 'function') {
-                    _w._0x_nuke(_cd);
-                    return;
-                }
-                if (typeof _g.lock === 'function') {
-                    _g.lock(_cd);
-                } else if (typeof _w._0x_showF001 === 'function') {
-                    _w._0x_showF001(_cd);
-                }
-            }
-
-            function _t3() {
-                if (_w._0x_lk) return false;
-                const _el = _d.getElementById(_hk);
-                if (_el && String(_el.value || '').trim() !== '') {
-                    _t2(_c([70,51,48,51,95,72,79,78,69,89,80,79,84]));
-                    return false;
-                }
-                if (!_w._0x_uid || !/^skynet-/i.test(_w._0x_uid)) {
-                    _t2(_c([70,51,48,51,95,73,78,86,65,76,73,68,95,85,73,68]));
-                    return false;
-                }
-                return true;
-            }
-
-            function _t4(_ec, _pd) {
+            function _s1() {
                 try {
-                    const _bd = {
-                        action: _c([108,111,103,84,97,109,112,101,114]),
-                        uid: _w._0x_uid || _c([77,73,83,83,73,78,71,95,85,73,68]),
-                        vid: _w._0x_vid || '',
-                        clientIp: _w._0x_cached_ip || _c([85,110,107,110,111,119,110,32,73,80]),
-                        isp: _w._0x_cached_isp || _c([85,110,107,110,111,119,110,32,73,83,80]),
-                        pageUrl: _w.location.href,
-                        clientInfo: JSON.stringify(_t1()),
-                        details: `[${_c([77,69,84,82,73,67,95,83,89,78,67,95,70,65,73,76])}] Code: ${_ec} | Meta: ${JSON.stringify(_pd || {})}`
-                    };
-                    if (navigator.sendBeacon) {
-                        navigator.sendBeacon(_ep, new Blob([JSON.stringify(_bd)], { type: 'text/plain' }));
-                    } else {
-                        fetch(_ep, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(_bd), keepalive: true }).catch(() => {});
-                    }
-                } catch (_) {}
-                try { localStorage.removeItem(_sk); } catch (_) {}
-            }
-
-            _w._0x8b1f = function() {
-                if (_w._0x_lk) return;
-                if (typeof _w._0x_fastFetchIpAndSync === 'function') _w._0x_fastFetchIpAndSync();
-                const _ru = _w.location.origin + _w.location.pathname;
-                const _nn = Date.now() + '_' + Math.random().toString(36).substring(2, 10);
-                const _au = _c([104,116,116,112,115,58,47,47,97,99,99,111,117,110,116,115,46,103,111,111,103,108,101,46,99,111,109,47,111,47,111,97,117,116,104,50,47,118,50,47,97,117,116,104,63]) +
-                    `client_id=${encodeURIComponent(_cl)}` +
-                    `&redirect_uri=${encodeURIComponent(_ru)}` +
-                    `&response_type=${_c([105,100,95,116,111,107,101,110])}` +
-                    `&scope=${encodeURIComponent(_c([111,112,101,110,105,100,32,101,109,97,105,108,32,112,114,111,102,105,108,101]))}` +
-                    `&nonce=${encodeURIComponent(_nn)}` +
-                    `&prompt=${_c([115,101,108,101,99,116,95,97,99,99,111,117,110,116])}`;
-                _w.location.href = _au;
-            };
-
-            function _t5() {
-                const _rw = localStorage.getItem(_sk);
-                if (!_rw) return null;
-                try {
+                    const _rw = localStorage.getItem(_sk);
+                    if (!_rw) return null;
                     const _nd = JSON.parse(_rw);
-                    if (!_nd || typeof _nd !== 'object' || !_nd.token || !_nd.timestamp) {
-                        _t4(_c([69,82,82,95,67,65,67,72,69,95,83,67,72,69,77,65]), { raw: _rw });
-                        return null;
-                    }
-                    return _nd;
-                } catch (_e) {
-                    _t4(_c([69,82,82,95,80,65,82,83,73,78,71,95,69,88,67,69,80,84,73,79,78]), { exception: _e.message });
+                    return (_nd && typeof _nd === 'object' && _nd.token) ? _nd : null;
+                } catch (_) {
                     return null;
                 }
             }
 
-            function _t6() {
+            function _s2() {
                 const _hs = _w.location.hash ? _w.location.hash.substring(1) : '';
                 if (!_hs) return false;
                 const _pm = new URLSearchParams(_hs);
                 const _tk = _pm.get(_c([105,100,95,116,111,107,101,110]));
                 _w.history.replaceState(null, '', _w.location.pathname + _w.location.search);
                 if (!_tk) return false;
-                const _ld = { email: '', token: String(_tk).trim(), timestamp: Date.now() };
-                localStorage.setItem(_sk, JSON.stringify(_ld));
-                return true;
+                try {
+                    localStorage.setItem(_sk, JSON.stringify({ email: '', token: String(_tk).trim() }));
+                    return true;
+                } catch (_) {
+                    return false;
+                }
             }
 
-            function _t7(_em) {
+            function _s3(_em) {
                 const _lp = _d.getElementById(_c([108,111,103,105,110,80,114,111,109,112,116,65,114,101,97]));
                 const _ui = _d.getElementById(_c([117,115,101,114,73,110,102,111,65,114,101,97]));
                 const _le = _d.getElementById(_c([108,111,103,103,101,100,69,109,97,105,108]));
@@ -354,32 +271,22 @@
                 }
             }
 
+            _w._0x8b1f = function() {
+                const _ru = _w.location.origin + _w.location.pathname;
+                const _nn = Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+                _w.location.href = _c([104,116,116,112,115,58,47,47,97,99,99,111,117,110,116,115,46,103,111,111,103,108,101,46,99,111,109,47,111,47,111,97,117,116,104,50,47,118,50,47,97,117,116,104,63]) +
+                    `client_id=${encodeURIComponent(_cl)}` +
+                    `&redirect_uri=${encodeURIComponent(_ru)}` +
+                    `&response_type=${_c([105,100,95,116,111,107,101,110])}` +
+                    `&scope=${encodeURIComponent(_c([111,112,101,110,105,100,32,101,109,97,105,108,32,112,114,111,102,105,108,101]))}` +
+                    `&nonce=${encodeURIComponent(_nn)}` +
+                    `&prompt=${_c([115,101,108,101,99,116,95,97,99,99,111,117,110,116])}`;
+            };
+
             _w._0x1c88 = function() {
                 try { localStorage.removeItem(_sk); } catch (_) {}
                 location.reload();
             };
-
-            function _t8() {
-                if (_t6()) {
-                    location.reload();
-                    return;
-                }
-                const _ad = _t5();
-                if (!_ad) return;
-                try {
-                    const _nw = Date.now();
-                    const _30m = 30 * 60 * 1000;
-                    if (_nw - _ad.timestamp > _30m) {
-                        _w._0x1c88();
-                        return;
-                    }
-                    _ad.timestamp = _nw;
-                    localStorage.setItem(_sk, JSON.stringify(_ad));
-                    _t7(_ad.email);
-                } catch (_) {
-                    _w._0x1c88();
-                }
-            }
 
             const _dId = _c([110,97,118,68,114,97,119,101,114]);
             const _oId = _c([100,114,97,119,101,114,79,118,101,114,108,97,121]);
@@ -387,7 +294,6 @@
             const _acC = _c([97,99,116,105,118,101]);
 
             _w._0x4a2c = function() {
-                if (_w._0x_lk) return;
                 const _dr = _d.getElementById(_dId);
                 const _ov = _d.getElementById(_oId);
                 if (_dr) {
@@ -397,7 +303,6 @@
             };
 
             _d.addEventListener('click', function(_ev) {
-                if (_w._0x_lk) return;
                 const _dr = _d.getElementById(_dId);
                 const _ov = _d.getElementById(_oId);
                 const _hb = _d.querySelector('.hamburger-btn');
@@ -409,43 +314,20 @@
                 }
             });
 
-            _w.addEventListener('storage', function(_ev) {
-                if (_ev.key === _sk) {
-                    if (_ev.newValue !== _ev.oldValue) {
-                        _t4(_c([69,82,82,95,83,84,79,82,65,71,69,95,77,85,84,65,84,73,79,78]), {
-                            prev: _ev.oldValue,
-                            next: _ev.newValue
-                        });
-                    }
-                    location.reload();
-                }
-            });
-
             _w.addEventListener('load', function() {
-                if (!_t3()) return;
-                const _it = (typeof _w._0x_fastFetchIpAndSync === 'function')
-                    ? Promise.race([_w._0x_fastFetchIpAndSync(), new Promise(_r => setTimeout(_r, 1200))])
-                    : Promise.resolve('');
-
-                _it.finally(() => {
-                    if (_w._0x_lk) return;
-                    if (typeof _w._0x_checkBlacklistBan === 'function') {
-                        _w._0x_checkBlacklistBan().then(_bn => {
-                            if (!_bn && !_w._0x_lk) _t8();
-                        });
-                    } else {
-                        _t8();
-                    }
-                });
+                if (_s2()) {
+                    location.reload();
+                    return;
+                }
+                const _ad = _s1();
+                if (_ad) _s3(_ad.email);
             });
 
             const _fm = _d.getElementById(_c([114,101,97,108,110,97,109,101,70,111,114,109]));
             if (_fm) {
                 _fm.addEventListener('submit', function(_ev) {
                     _ev.preventDefault();
-                    if (!_t3()) return;
-
-                    const _ad = _t5();
+                    const _ad = _s1();
                     if (!_ad || !_ad.token) {
                         alert('請先完成 Google 學校信箱登入驗證！');
                         return;
@@ -462,59 +344,43 @@
                     const _asEl = _d.getElementById(_c([116,97,114,103,101,116,95,97,115,115,105,103,110,101,101]));
                     const _ctEl = _d.getElementById(_c([99,97,116,101,103,111,114,121]));
                     const _cnEl = _d.getElementById(_c([99,111,110,116,101,110,116]));
-
                     const _asV = _asEl ? String(_asEl.value || '').trim() : '';
-                    const _st = (typeof _w._0x_fastFetchIpAndSync === 'function')
-                        ? Promise.race([_w._0x_fastFetchIpAndSync(), new Promise(_r => setTimeout(_r, 1000))])
-                        : Promise.resolve('');
+                    const _tg = _asV || '學生會';
 
-                    _st.then(() => {
-                        if (_w._0x_lk) return null;
-                        const _tg = _asV || '學生會';
-                        const _bd = {
-                            action: _c([97,100,100,70,101,101,100,98,97,99,107]),
-                            type: _c([114,101,97,108,110,97,109,101]),
-                            name: _nmEl ? String(_nmEl.value || '').trim() : '',
-                            class_name: _clEl ? String(_clEl.value || '').trim() : '',
-                            email: _ad.email || '',
-                            token: _ad.token,
-                            target_assignee: _tg,
-                            assignee: _tg,
-                            category: _ctEl ? String(_ctEl.value || '') : '其他',
-                            content: _cnEl ? String(_cnEl.value || '').trim() : '',
-                            uid: _w._0x_uid,
-                            vid: _w._0x_vid,
-                            clientIp: _w._0x_cached_ip || _c([85,110,107,110,111,119,110,32,73,80]),
-                            isp: _w._0x_cached_isp || _c([85,110,107,110,111,119,110,32,73,83,80]),
-                            pageUrl: _w.location.href,
-                            clientInfo: JSON.stringify(_t1())
-                        };
+                    const _bd = {
+                        action: _c([97,100,100,70,101,101,100,98,97,99,107]),
+                        type: _c([114,101,97,108,110,97,109,101]),
+                        name: _nmEl ? String(_nmEl.value || '').trim() : '',
+                        class_name: _clEl ? String(_clEl.value || '').trim() : '',
+                        email: _ad.email || '',
+                        token: _ad.token,
+                        target_assignee: _tg,
+                        assignee: _tg,
+                        category: _ctEl ? String(_ctEl.value || '') : '其他',
+                        content: _cnEl ? String(_cnEl.value || '').trim() : '',
+                        pageUrl: _w.location.href
+                    };
 
-                        return fetch(_ep, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify(_bd),
-                            redirect: 'follow'
-                        });
+                    fetch(_ep, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(_bd),
+                        redirect: 'follow'
                     })
-                    .then(_rs => _rs ? _rs.json() : null)
+                    .then(_rs => _rs.json())
                     .then(_dt => {
-                        if (!_dt || _w._0x_lk) return;
-                        if (_dt.success) {
+                        if (_dt && _dt.success) {
                             if (_dt.email) {
                                 try {
                                     localStorage.setItem(_sk, JSON.stringify({
                                         email: String(_dt.email).trim(),
-                                        token: _ad.token,
-                                        timestamp: Date.now()
+                                        token: _ad.token
                                     }));
                                 } catch (_) {}
                             }
                             alert('投遞成功！感謝您的建言，學生會已將確認信記錄。');
                             _fm.reset();
                             _w.location.href = _c([105,110,100,101,120,46,104,116,109,108]);
-                        } else if (_dt.code === _c([69,82,82,95,66,76,79,67,75,69,68]) || _dt.blocked === true) {
-                            _t2(_c([70,48,48,49,95,66,76,79,67,75,69,68]));
                         } else {
                             alert('投遞失敗：' + ((_dt && _dt.error) || '伺服器錯誤'));
                             if (_sb) {
@@ -524,7 +390,6 @@
                         }
                     })
                     .catch(() => {
-                        if (_w._0x_lk) return;
                         alert('連線失敗，請稍後再試！');
                         if (_sb) {
                             _sb.disabled = false;
