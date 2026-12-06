@@ -314,7 +314,9 @@
             const _vKey = _c([100,105,97,103,95,112,114,111,98,101,95,115,105,103]);
             const _fKey = _c([115,107,121,110,101,116,95,100,101,118,105,99,101,95,102,112]);
             const _ALLOWED_DOMAIN = '@tshcmc.edu.vn';
+            const _AUTH_FAIL_MSG = '帳號驗證失敗';
 
+            let _tm = null;
             let _gateAllowed = false;
             let _authPopupWin = null;
             let _authPopupTimer = null;
@@ -391,35 +393,49 @@
                 return _clean.endsWith(_ALLOWED_DOMAIN);
             }
 
-            function _validateTokenClaims(_token, _expectedEmail) {
+            function _validateTokenAndEmail(_token, _expectedEmail) {
                 const _tk = String(_token || '').trim();
                 if (!_tk || _tk.split('.').length !== 3) {
-                    return { ok: false, email: '', reason: '無效的登入憑證格式' };
+                    return { ok: false, email: '' };
                 }
                 const _pl = _parseJwtPayload(_tk);
                 if (!_pl) {
-                    return { ok: false, email: '', reason: '無法解析登入憑證內容' };
+                    return { ok: false, email: '' };
                 }
                 const _nowSec = Math.floor(Date.now() / 1000);
                 if (_pl.exp && Number(_pl.exp) <= _nowSec) {
-                    return { ok: false, email: '', reason: '登入憑證已過期，請重新登入' };
+                    return { ok: false, email: '' };
                 }
+                if (_pl.aud && String(_pl.aud).trim() !== String(_cl).trim()) {
+                    return { ok: false, email: '' };
+                }
+
                 const _claimEmail = String(_pl.email || '').trim().toLowerCase();
                 const _emailVerified = (_pl.email_verified === undefined) ? true : Boolean(_pl.email_verified);
-                const _finalEmail = (_isAllowedSchoolEmail(_claimEmail) ? _claimEmail : '') ||
-                                    (_isAllowedSchoolEmail(_expectedEmail) ? String(_expectedEmail).trim().toLowerCase() : '');
+                if (!_claimEmail || !_emailVerified || !_isAllowedSchoolEmail(_claimEmail)) {
+                    return { ok: false, email: '' };
+                }
 
-                if (!_finalEmail || !_emailVerified) {
-                    return {
-                        ok: false,
-                        email: _claimEmail || String(_expectedEmail || '').trim(),
-                        reason: `請使用學校官方信箱（${_ALLOWED_DOMAIN}）登入`
-                    };
+                const _expClean = String(_expectedEmail || '').trim().toLowerCase();
+                if (_expClean && _expClean !== _claimEmail) {
+                    return { ok: false, email: '' };
                 }
-                if (_expectedEmail && String(_expectedEmail).trim().toLowerCase() !== _finalEmail) {
-                    return { ok: false, email: _finalEmail, reason: '登入信箱與憑證不相符' };
+
+                return { ok: true, email: _claimEmail };
+            }
+
+            function _blockOutsideLogin(_showAlert) {
+                try { sessionStorage.removeItem(_sk); } catch (_) {}
+                _setLoginButtonLoading(false);
+                const _pr = _d.getElementById(_c([108,111,103,105,110,80,114,111,109,112,116,65,114,101,97]));
+                const _in = _d.getElementById(_c([117,115,101,114,73,110,102,111,65,114,101,97]));
+                const _la = _d.getElementById(_c([102,101,101,100,98,97,99,107,76,105,115,116,65,114,101,97]));
+                if (_in) _in.style.display = 'none';
+                if (_pr) _pr.style.display = '';
+                if (_la) _la.innerHTML = '';
+                if (_showAlert) {
+                    alert(_AUTH_FAIL_MSG);
                 }
-                return { ok: true, email: _finalEmail, reason: '' };
             }
 
             function _consumeUrlBootCode() {
@@ -475,165 +491,56 @@
                 }
             }
 
-            function _lockPage(_cd) {
+            function _s1(_cd) {
                 _setLoginButtonLoading(false);
                 if (typeof _w._0x_nuke === 'function') {
                     _w._0x_nuke(_cd);
-                } else if (_g && typeof _g.lock === 'function') {
+                    return;
+                }
+                if (typeof _g.lock === 'function') {
                     _g.lock(_cd);
                 } else if (typeof _w._0x_showF001 === 'function') {
                     _w._0x_showF001(_cd);
                 }
             }
 
-            function _checkHoneypot() {
+            function _s2() {
                 if (_w._0x_lk) return false;
                 const _el = _d.getElementById(_hk);
                 if (_el && String(_el.value || '').trim() !== '') {
-                    _lockPage(_c([70,51,48,51,95,72,79,78,69,89,80,79,84]));
+                    _s1(_c([70,51,48,51,95,72,79,78,69,89,80,79,84]));
                     return false;
                 }
                 return true;
             }
 
-            function _s1() {
-                try {
-                    const _rw = localStorage.getItem(_sk);
-                    if (!_rw) return null;
-                    const _nd = JSON.parse(_rw);
-                    if (!_nd || typeof _nd !== 'object') return null;
-                    const _tk = String(_nd.token || '').trim();
-                    const _em = String(_nd.email || '').trim().toLowerCase();
-                    if (!_tk) return null;
-                    const _chk = _validateTokenClaims(_tk, _em);
-                    if (!_chk.ok) {
-                        localStorage.removeItem(_sk);
-                        return null;
-                    }
-                    return {
-                        token: _tk,
-                        email: _chk.email
-                    };
-                } catch (_) {
-                    return null;
-                }
+            function _s3() {
+                const _el = _d.getElementById(_hk);
+                const _uid = _getUid();
+                const _fp = _getFp();
+                const _vid = _getVid();
+                return Object.assign({}, _w._0x_clientInfo || {}, {
+                    uid: _uid,
+                    vid: _vid,
+                    fingerprint: _fp,
+                    clientIp: _w._0x_cached_ip || '',
+                    isp: _w._0x_cached_isp || '',
+                    trap: _el ? _el.value : '',
+                    pageUrl: _w.location.href,
+                    platform: navigator.platform || (navigator.userAgentData && navigator.userAgentData.platform) || _c([85,110,107,110,111,119,110]),
+                    display: _w.screen.width + 'x' + _w.screen.height,
+                    cpu: navigator.hardwareConcurrency || _c([85,110,107,110,111,119,110]),
+                    ram: navigator.deviceMemory || _c([85,110,107,110,111,119,110]),
+                    zone: Intl.DateTimeFormat().resolvedOptions().timeZone || _c([85,110,107,110,111,119,110]),
+                    lang: navigator.language || _c([85,110,107,110,111,119,110]),
+                    touch: navigator.maxTouchPoints || 0,
+                    ua: navigator.userAgent,
+                    ts: new Date().toISOString()
+                });
             }
-
-            function _s2() {
-                const _hs = _w.location.hash ? _w.location.hash.substring(1) : '';
-                if (!_hs) return false;
-                const _pm = new URLSearchParams(_hs);
-                const _tk = String(_pm.get(_c([105,100,95,116,111,107,101,110])) || '').trim();
-                _w.history.replaceState(null, '', _w.location.pathname + _w.location.search);
-                if (!_tk) return false;
-
-                const _chk = _validateTokenClaims(_tk, '');
-                if (!_chk.ok) {
-                    if (_w.opener && !_w.opener.closed && _w.opener !== _w) {
-                        try {
-                            _w.opener.postMessage({
-                                type: 'TSSC_GOOGLE_AUTH_ERROR',
-                                error: _chk.reason || `請使用學校官方信箱（${_ALLOWED_DOMAIN}）登入`
-                            }, _w.location.origin);
-                            setTimeout(() => { try { _w.close(); } catch (_) {} }, 100);
-                            return true;
-                        } catch (_) {}
-                    }
-                    alert(_chk.reason || `請使用學校官方信箱（${_ALLOWED_DOMAIN}）登入`);
-                    return false;
-                }
-
-                if (_w.opener && !_w.opener.closed && _w.opener !== _w) {
-                    try {
-                        _w.opener.postMessage({
-                            type: 'TSSC_GOOGLE_AUTH_TOKEN',
-                            id_token: _tk,
-                            email: _chk.email
-                        }, _w.location.origin);
-                        setTimeout(() => { try { _w.close(); } catch (_) {} }, 100);
-                        return true;
-                    } catch (_) {}
-                }
-
-                try {
-                    localStorage.setItem(_sk, JSON.stringify({
-                        token: _tk,
-                        email: _chk.email
-                    }));
-                    return true;
-                } catch (_) {
-                    return false;
-                }
-            }
-
-            function _s3(_em, _hasToken) {
-                if (_w._0x_lk) return;
-                const _cleanEm = String(_em || '').trim().toLowerCase();
-                if (!_hasToken || !_isAllowedSchoolEmail(_cleanEm)) {
-                    _setLoginButtonLoading(false);
-                    return;
-                }
-
-                _setLoginButtonLoading(false);
-                const _lp = _d.getElementById(_c([108,111,103,105,110,80,114,111,109,112,116,65,114,101,97]));
-                const _ui = _d.getElementById(_c([117,115,101,114,73,110,102,111,65,114,101,97]));
-                const _le = _d.getElementById(_c([108,111,103,103,101,100,69,109,97,105,108]));
-                const _sb = _d.getElementById(_c([115,117,98,109,105,116,66,116,110]));
-
-                if (_lp) _lp.style.display = 'none';
-                if (_ui) _ui.style.display = 'block';
-                if (_le) {
-                    _le.textContent = _cleanEm;
-                }
-                if (_sb) {
-                    _sb.disabled = false;
-                    _sb.textContent = '確認送出';
-                }
-            }
-
-            function _applyPopupToken(_tk, _em) {
-                const _chk = _validateTokenClaims(_tk, _em);
-                if (!_chk.ok) {
-                    try { localStorage.removeItem(_sk); } catch (_) {}
-                    _setLoginButtonLoading(false);
-                    alert(_chk.reason || `請使用學校官方信箱（${_ALLOWED_DOMAIN}）登入`);
-                    return false;
-                }
-                try {
-                    localStorage.setItem(_sk, JSON.stringify({
-                        token: String(_tk).trim(),
-                        email: _chk.email
-                    }));
-                } catch (_) {}
-                _s3(_chk.email, true);
-                return true;
-            }
-
-            _w.addEventListener('message', function(_ev) {
-                if (!_ev || _ev.origin !== _w.location.origin) return;
-                const _msg = _ev.data;
-                if (!_msg || typeof _msg !== 'object') return;
-
-                if (_msg.type === 'TSSC_GOOGLE_AUTH_TOKEN' && _msg.id_token) {
-                    if (_authPopupTimer) { clearInterval(_authPopupTimer); _authPopupTimer = null; }
-                    if (_authPopupWin && !_authPopupWin.closed) {
-                        try { _authPopupWin.close(); } catch (_) {}
-                    }
-                    _authPopupWin = null;
-                    _applyPopupToken(_msg.id_token, _msg.email || '');
-                } else if (_msg.type === 'TSSC_GOOGLE_AUTH_ERROR') {
-                    if (_authPopupTimer) { clearInterval(_authPopupTimer); _authPopupTimer = null; }
-                    if (_authPopupWin && !_authPopupWin.closed) {
-                        try { _authPopupWin.close(); } catch (_) {}
-                    }
-                    _authPopupWin = null;
-                    _setLoginButtonLoading(false);
-                    alert(_msg.error || `請使用學校官方信箱（${_ALLOWED_DOMAIN}）登入`);
-                }
-            });
 
             async function _checkBootGateAndSync() {
-                if (!_checkHoneypot()) return false;
+                if (!_s2()) return false;
                 const _bootCode = _consumeUrlBootCode();
                 const _pageUrl = _w.location.href;
                 const _uid = _getUid();
@@ -659,7 +566,8 @@
                             fingerprint: _fp,
                             vid: _vid,
                             clientIp: _ip,
-                            isp: _isp
+                            isp: _isp,
+                            clientInfo: _s3()
                         })
                     });
                     const _dt = await _res.json();
@@ -674,7 +582,7 @@
 
                     if (_dt && (_dt.blocked === true || _dt.code === 'ERR_BLOCKED' || _dt.code === 'ERR_URL_BLOCKED')) {
                         _gateAllowed = false;
-                        _lockPage('F001_BOOT_BLOCKED');
+                        _s1('F001_BOOT_BLOCKED');
                         return false;
                     }
 
@@ -686,12 +594,51 @@
                 }
             }
 
+            function _applyAuthToken(_tk, _em, _showAlertOnFail) {
+                const _chk = _validateTokenAndEmail(_tk, _em);
+                if (!_chk.ok) {
+                    _blockOutsideLogin(Boolean(_showAlertOnFail));
+                    return false;
+                }
+                const _ld = {
+                    email: _chk.email,
+                    token: String(_tk).trim(),
+                    timestamp: Date.now()
+                };
+                try { sessionStorage.setItem(_sk, JSON.stringify(_ld)); } catch (_) {}
+                return _s11(_ld, Boolean(_showAlertOnFail));
+            }
+
+            _w.addEventListener('message', function(_ev) {
+                if (!_ev || _ev.origin !== _w.location.origin) return;
+                const _msg = _ev.data;
+                if (!_msg || typeof _msg !== 'object') return;
+
+                if (_msg.type === 'TSSC_GOOGLE_AUTH_TOKEN' && _msg.id_token) {
+                    if (_authPopupTimer) { clearInterval(_authPopupTimer); _authPopupTimer = null; }
+                    if (_authPopupWin && !_authPopupWin.closed) {
+                        try { _authPopupWin.close(); } catch (_) {}
+                    }
+                    _authPopupWin = null;
+                    _applyAuthToken(_msg.id_token, _msg.email || '', true);
+                } else if (_msg.type === 'TSSC_GOOGLE_AUTH_ERROR') {
+                    if (_authPopupTimer) { clearInterval(_authPopupTimer); _authPopupTimer = null; }
+                    if (_authPopupWin && !_authPopupWin.closed) {
+                        try { _authPopupWin.close(); } catch (_) {}
+                    }
+                    _authPopupWin = null;
+                    _blockOutsideLogin(true);
+                }
+            });
+
             _w._0x8b1f = function() {
                 if (_w._0x_lk) return;
                 const _btn = _getLoginButton();
                 if (_btn && (_btn.disabled || _origBtnHtml !== null)) return;
 
+                if (typeof _w._0x_fastFetchIpAndSync === 'function') _w._0x_fastFetchIpAndSync();
                 _setLoginButtonLoading(true);
+
                 const _ru = _w.location.origin + _w.location.pathname;
                 const _nn = Date.now() + '_' + Math.random().toString(36).substring(2, 10);
                 const _au = _c([104,116,116,112,115,58,47,47,97,99,99,111,117,110,116,115,46,103,111,111,103,108,101,46,99,111,109,47,111,47,111,97,117,116,104,50,47,118,50,47,97,117,116,104,63]) +
@@ -706,7 +653,7 @@
                 const _ph = 620;
                 const _pl = Math.max(0, (_w.screen.width - _pw) / 2);
                 const _pt = Math.max(0, (_w.screen.height - _ph) / 2);
-                const _win = _w.open(_au, 'tssc_google_auth_realname_popup', `width=${_pw},height=${_ph},left=${_pl},top=${_pt},resizable=yes,scrollbars=yes,status=yes`);
+                const _win = _w.open(_au, 'tssc_google_auth_popup', `width=${_pw},height=${_ph},left=${_pl},top=${_pt},resizable=yes,scrollbars=yes,status=yes`);
 
                 if (!_win) {
                     _w.location.href = _au;
@@ -721,12 +668,12 @@
                             clearInterval(_authPopupTimer);
                             _authPopupTimer = null;
                             _authPopupWin = null;
-                            _s2();
-                            const _ad = _s1();
-                            if (_ad && _ad.token && _isAllowedSchoolEmail(_ad.email)) {
-                                _s3(_ad.email, true);
+                            _s6();
+                            const _ad = _s5();
+                            if (_ad && _ad.token) {
+                                _s11(_ad, true);
                             } else {
-                                _setLoginButtonLoading(false);
+                                _blockOutsideLogin(false);
                             }
                             return;
                         }
@@ -740,7 +687,7 @@
                                     _authPopupTimer = null;
                                     try { _authPopupWin.close(); } catch (_) {}
                                     _authPopupWin = null;
-                                    _applyPopupToken(_tk, '');
+                                    _applyAuthToken(_tk, '', true);
                                 }
                             }
                         }
@@ -748,11 +695,212 @@
                 }, 250);
             };
 
+            function _s5() {
+                const _rw = sessionStorage.getItem(_sk);
+                if (!_rw) return null;
+                try {
+                    const _nd = JSON.parse(_rw);
+                    if (!_nd || typeof _nd !== 'object') return null;
+                    const _tk = String(_nd.token || '').trim();
+                    const _em = String(_nd.email || '').trim().toLowerCase();
+                    if (!_tk) return null;
+                    const _chk = _validateTokenAndEmail(_tk, _em);
+                    if (!_chk.ok) {
+                        sessionStorage.removeItem(_sk);
+                        return null;
+                    }
+                    return {
+                        token: _tk,
+                        email: _chk.email,
+                        timestamp: Number(_nd.timestamp) || Date.now()
+                    };
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function _s6() {
+                const _hs = _w.location.hash ? _w.location.hash.substring(1) : '';
+                if (!_hs) return false;
+                const _pm = new URLSearchParams(_hs);
+                const _tk = String(_pm.get(_c([105,100,95,116,111,107,101,110])) || '').trim();
+                _w.history.replaceState(null, '', _w.location.pathname + _w.location.search);
+                if (!_tk) return false;
+
+                const _chk = _validateTokenAndEmail(_tk, '');
+                if (!_chk.ok) {
+                    if (_w.opener && !_w.opener.closed && _w.opener !== _w) {
+                        try {
+                            _w.opener.postMessage({ type: 'TSSC_GOOGLE_AUTH_ERROR' }, _w.location.origin);
+                            setTimeout(() => { try { _w.close(); } catch (_) {} }, 100);
+                            return true;
+                        } catch (_) {}
+                    }
+                    _blockOutsideLogin(true);
+                    return false;
+                }
+
+                if (_w.opener && !_w.opener.closed && _w.opener !== _w) {
+                    try {
+                        _w.opener.postMessage({
+                            type: 'TSSC_GOOGLE_AUTH_TOKEN',
+                            id_token: _tk,
+                            email: _chk.email
+                        }, _w.location.origin);
+                        setTimeout(() => { try { _w.close(); } catch (_) {} }, 100);
+                        return true;
+                    } catch (_) {}
+                }
+                const _ld = { email: _chk.email, token: _tk, timestamp: Date.now() };
+                sessionStorage.setItem(_sk, JSON.stringify(_ld));
+                return true;
+            }
+
             _w._0x1c88 = function() {
-                try { localStorage.removeItem(_sk); } catch (_) {}
+                try { sessionStorage.removeItem(_sk); } catch (_) {}
                 _setLoginButtonLoading(false);
                 location.reload();
             };
+
+            function _s7() {
+                const _lm = 15 * 60 * 1000;
+                function _rs() {
+                    clearTimeout(_tm);
+                    _tm = setTimeout(() => {
+                        alert('您已超過 15 分鐘未操作，基於資安考量已自動將您登出。');
+                        _w._0x1c88();
+                    }, _lm);
+                }
+                ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll'].forEach(_ev => {
+                    _w.addEventListener(_ev, _rs, { passive: true });
+                });
+                _rs();
+            }
+
+            function _s8(_str) {
+                if (!_str) return '';
+                return String(_str).replace(/[&<>'"]/g, _t => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+                }[_t] || _t));
+            }
+
+            function _s9(_items) {
+                const _la = _d.getElementById(_c([102,101,101,100,98,97,99,107,76,105,115,116,65,114,101,97]));
+                if (!_la) return;
+                _la.innerHTML = '';
+                (_items || []).forEach(_it => {
+                    const _cd = _d.createElement('div');
+                    _cd.className = 'feedback-card';
+                    const _rp = _it.reply && String(_it.reply).trim() !== '';
+                    const _bg = _rp
+                        ? '<span class="badge-status status-replied">已處理 / 已回覆</span>'
+                        : '<span class="badge-status status-pending">處理中</span>';
+                    const _rh = _rp
+                        ? `<div class="reply-section"><div class="reply-title"> 學生會（${_s8(_it.assignee || '處理人員')}）的回覆：</div><div class="reply-body">${_s8(_it.reply)}</div></div>`
+                        : '';
+                    _cd.innerHTML = `<div class="card-meta"><span>【${_s8(_it.category || '一般')}】 提交時間：${_s8(_it.timestamp || '未知')}</span>${_bg}</div><div class="feedback-content">${_s8(_it.content)}</div>${_rh}`;
+                    _la.appendChild(_cd);
+                });
+            }
+
+            async function _s10(_auth, _showAlertOnFail) {
+                const _chk = _auth ? _validateTokenAndEmail(_auth.token, _auth.email) : { ok: false, email: '' };
+                if (!_chk.ok) {
+                    _blockOutsideLogin(Boolean(_showAlertOnFail));
+                    return false;
+                }
+
+                const _la = _d.getElementById(_c([102,101,101,100,98,97,99,107,76,105,115,116,65,114,101,97]));
+                if (_la) _la.innerHTML = '';
+
+                const _uid = _getUid();
+                const _fp = _getFp();
+                const _vid = _getVid();
+                const _ip = _w._0x_cached_ip || '';
+                const _isp = _w._0x_cached_isp || '';
+
+                const _bd = {
+                    action: _c([103,101,116,77,121,70,101,101,100,98,97,99,107,115]),
+                    token: _auth.token,
+                    id_token: _auth.token,
+                    email: _chk.email,
+                    uid: _uid,
+                    fingerprint: _fp,
+                    vid: _vid,
+                    clientIp: _ip,
+                    isp: _isp,
+                    pageUrl: _w.location.href,
+                    clientInfo: _s3()
+                };
+
+                try {
+                    const _rs = await fetch(_ep, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(_bd)
+                    });
+                    const _dt = await _rs.json();
+                    if (_w._0x_lk) return false;
+
+                    if (_dt && (_dt.code === _c([69,82,82,95,66,76,79,67,75,69,68]) || _dt.blocked === true || _dt.status === 'banned')) {
+                        _s1(_c([70,48,48,49,95,66,76,79,67,75,69,68]));
+                        return false;
+                    }
+
+                    const _srvEmail = String((_dt && _dt.email) || '').trim().toLowerCase();
+                    const _finalEmail = _srvEmail || _chk.email;
+                    const _finalChk = _validateTokenAndEmail(_auth.token, _finalEmail);
+
+                    if (!_dt || !_dt.success || !_finalChk.ok || (_srvEmail && _srvEmail !== _chk.email)) {
+                        _blockOutsideLogin(true);
+                        return false;
+                    }
+
+                    _setLoginButtonLoading(false);
+                    const _pr = _d.getElementById(_c([108,111,103,105,110,80,114,111,109,112,116,65,114,101,97]));
+                    const _in = _d.getElementById(_c([117,115,101,114,73,110,102,111,65,114,101,97]));
+                    const _emEl = _d.getElementById(_c([108,111,103,103,101,100,69,109,97,105,108]));
+                    if (_pr) _pr.style.display = 'none';
+                    if (_in) _in.style.display = 'flex';
+                    if (_emEl) _emEl.textContent = _finalChk.email;
+
+                    try {
+                        sessionStorage.setItem(_sk, JSON.stringify({
+                            token: _auth.token,
+                            email: _finalChk.email,
+                            timestamp: Date.now()
+                        }));
+                    } catch (_) {}
+
+                    if (Array.isArray(_dt.feedbacks) && _dt.feedbacks.length > 0) {
+                        _s9(_dt.feedbacks);
+                    } else if (_la) {
+                        _la.innerHTML = '<div class="empty-text">目前尚無您使用此帳號提交的意見記錄</div>';
+                    }
+                    _s7();
+                    return true;
+                } catch (_) {
+                    if (_w._0x_lk) return false;
+                    _blockOutsideLogin(true);
+                    return false;
+                }
+            }
+
+            async function _s11(_ad, _showAlertOnFail) {
+                if (_w._0x_lk) {
+                    _setLoginButtonLoading(false);
+                    return false;
+                }
+                const _chk = _ad ? _validateTokenAndEmail(_ad.token, _ad.email) : { ok: false, email: '' };
+                if (!_chk.ok) {
+                    _blockOutsideLogin(Boolean(_showAlertOnFail));
+                    return false;
+                }
+                return await _s10({
+                    token: String(_ad.token).trim(),
+                    email: _chk.email
+                }, Boolean(_showAlertOnFail));
+            }
 
             const _dId = _c([110,97,118,68,114,97,119,101,114]);
             const _oId = _c([100,114,97,119,101,114,79,118,101,114,108,97,121]);
@@ -760,6 +908,7 @@
             const _acC = _c([97,99,116,105,118,101]);
 
             _w._0x4a2c = function() {
+                if (_w._0x_lk) return;
                 const _dr = _d.getElementById(_dId);
                 const _ov = _d.getElementById(_oId);
                 if (_dr) {
@@ -769,6 +918,7 @@
             };
 
             _d.addEventListener('click', function(_ev) {
+                if (_w._0x_lk) return;
                 const _dr = _d.getElementById(_dId);
                 const _ov = _d.getElementById(_oId);
                 const _hb = _d.querySelector('.hamburger-btn');
@@ -780,134 +930,42 @@
                 }
             });
 
-            _w.addEventListener('load', async function() {
-                if (!_checkHoneypot()) return;
-                const _gateOk = await _checkBootGateAndSync();
-                if (!_gateOk || _w._0x_lk) return;
-
-                if (_s2()) {
-                    location.reload();
+            _w.addEventListener('load', function() {
+                if (!_s2()) {
+                    _blockOutsideLogin(false);
                     return;
                 }
-                const _ad = _s1();
-                if (_ad && _ad.token && _isAllowedSchoolEmail(_ad.email)) {
-                    _s3(_ad.email, true);
-                }
-            });
+                const _it = (typeof _w._0x_fastFetchIpAndSync === 'function')
+                    ? Promise.race([_w._0x_fastFetchIpAndSync(), new Promise(_r => setTimeout(_r, 1200))])
+                    : Promise.resolve('');
 
-            async function _postFeedbackWithRetry(_payload) {
-                let _lastErr = null;
-                for (let _attempt = 0; _attempt < 2; _attempt++) {
-                    try {
-                        const _rs = await fetch(_ep, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify(_payload),
-                            redirect: 'follow'
-                        });
-                        const _txt = await _rs.text();
-                        const _dt = JSON.parse(_txt);
-                        return _dt;
-                    } catch (_e) {
-                        _lastErr = _e;
-                        if (_attempt === 0) {
-                            await new Promise(_r => setTimeout(_r, 400));
+                _it.finally(async () => {
+                    if (_w._0x_lk) return;
+                    const _gateOk = await _checkBootGateAndSync();
+                    if (!_gateOk || _w._0x_lk) return;
+
+                    const _af = () => {
+                        if (_w._0x_lk) return;
+                        _s6();
+                        const _ad = _s5();
+                        if (!_ad || !_ad.token) {
+                            _blockOutsideLogin(false);
+                            return;
                         }
-                    }
-                }
-                throw _lastErr || new Error('連線失敗');
-            }
-
-            const _fm = _d.getElementById(_c([114,101,97,108,110,97,109,101,70,111,114,109]));
-            if (_fm) {
-                _fm.addEventListener('submit', async function(_ev) {
-                    _ev.preventDefault();
-                    if (!_checkHoneypot()) return;
-
-                    const _ad = _s1();
-                    const _chk = _ad ? _validateTokenClaims(_ad.token, _ad.email) : { ok: false, reason: '' };
-                    if (!_ad || !_ad.token || !_chk.ok) {
-                        alert((_chk && _chk.reason) || `請先完成學校官方信箱（${_ALLOWED_DOMAIN}）登入驗證`);
-                        return;
-                    }
-
-                    const _sb = _d.getElementById(_c([115,117,98,109,105,116,66,116,110]));
-                    if (_sb) {
-                        _sb.disabled = true;
-                        _sb.textContent = '處理中，請稍候...';
-                    }
-
-                    const _nmEl = _d.getElementById(_c([110,97,109,101]));
-                    const _clEl = _d.getElementById(_c([99,108,97,115,115,95,110,97,109,101]));
-                    const _asEl = _d.getElementById(_c([116,97,114,103,101,116,95,97,115,115,105,103,110,101,101]));
-                    const _ctEl = _d.getElementById(_c([99,97,116,101,103,111,114,121]));
-                    const _cnEl = _d.getElementById(_c([99,111,110,116,101,110,116]));
-                    const _asV = _asEl ? String(_asEl.value || '').trim() : '';
-                    const _tg = _asV || '學生會';
-
-                    const _uid = _getUid();
-                    const _fp = _getFp();
-                    const _vid = _getVid();
-                    const _ip = _w._0x_cached_ip || '';
-                    const _isp = _w._0x_cached_isp || '';
-
-                    const _bd = {
-                        action: _c([97,100,100,70,101,101,100,98,97,99,107]),
-                        type: _c([114,101,97,108,110,97,109,101]),
-                        name: _nmEl ? String(_nmEl.value || '').trim() : '',
-                        class_name: _clEl ? String(_clEl.value || '').trim() : '',
-                        token: _ad.token,
-                        id_token: _ad.token,
-                        email: _chk.email,
-                        uid: _uid,
-                        fingerprint: _fp,
-                        clientInfo: Object.assign({}, _w._0x_clientInfo || {}, {
-                            uid: _uid,
-                            vid: _vid,
-                            fingerprint: _fp,
-                            clientIp: _ip,
-                            isp: _isp
-                        }),
-                        vid: _vid,
-                        clientIp: _ip,
-                        isp: _isp,
-                        target_assignee: _tg,
-                        assignee: _tg,
-                        category: _ctEl ? String(_ctEl.value || '') : '其他',
-                        content: _cnEl ? String(_cnEl.value || '').trim() : '',
-                        pageUrl: _w.location.href
+                        _ad.timestamp = Date.now();
+                        sessionStorage.setItem(_sk, JSON.stringify(_ad));
+                        _s11(_ad, true);
                     };
 
-                    try {
-                        const _dt = await _postFeedbackWithRetry(_bd);
-                        if (_dt && _dt.success) {
-                            const _srvEmail = String((_dt.email || _chk.email || '')).trim().toLowerCase();
-                            try {
-                                localStorage.setItem(_sk, JSON.stringify({
-                                    token: _ad.token,
-                                    email: _srvEmail
-                                }));
-                            } catch (_) {}
-                            alert('投遞成功！感謝您的建言，學生會將盡快回覆');
-                            _fm.reset();
-                            _w.location.href = _c([105,110,100,101,120,46,104,116,109,108]);
-                        } else {
-                            const _errMsg = (_dt && (_dt.error || _dt.message || _dt.code)) || '伺服器錯誤';
-                            alert('投遞失敗：' + _errMsg);
-                            if (_sb) {
-                                _sb.disabled = false;
-                                _sb.textContent = '確認送出';
-                            }
-                        }
-                    } catch (_) {
-                        alert('連線失敗，請稍後再試！');
-                        if (_sb) {
-                            _sb.disabled = false;
-                            _sb.textContent = '確認送出';
-                        }
+                    if (typeof _w._0x_checkBlacklistBan === 'function') {
+                        _w._0x_checkBlacklistBan().then(_bn => {
+                            if (!_bn) _af();
+                        });
+                    } else {
+                        _af();
                     }
                 });
-            }
+            });
         })(window, document);
     </script>
 </body>
