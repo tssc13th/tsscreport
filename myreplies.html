@@ -233,8 +233,42 @@
             const _cl = _c([52,51,52,48,54,55,55,56,56,53,49,57,45,54,115,54,114,48,49,102,104,104,116,110,50,100,53,50,48,48,104,109,117,50,97,113,115,104,57,118,54,100,116,111,104,46,97,112,112,115,46,103,111,111,103,108,101,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109]);
             const _sk = _c([116,115,115,99,95,103,111,111,103,108,101,95,97,117,116,104]);
             const _hk = _c([95,48,120,95,104,111,110,101,121,95,102,105,101,108,100]);
+            const _uKey = _c([115,107,121,110,101,116,95,100,101,118,105,99,101,95,117,105,100]);
+            const _vKey = _c([100,105,97,103,95,112,114,111,98,101,95,115,105,103]);
+            const _fKey = _c([115,107,121,110,101,116,95,100,101,118,105,99,101,95,102,112]);
 
             let _tm = null;
+
+            function _getUid() {
+                if (_w._0x_uid && /^Skynet-[A-F0-9]{8}$/i.test(String(_w._0x_uid).trim())) {
+                    return 'Skynet-' + String(_w._0x_uid).trim().slice(-8).toUpperCase();
+                }
+                try {
+                    const _st = String(localStorage.getItem(_uKey) || '').trim();
+                    if (/^Skynet-[A-F0-9]{8}$/i.test(_st)) {
+                        return 'Skynet-' + _st.slice(-8).toUpperCase();
+                    }
+                } catch (_) {}
+                return '';
+            }
+
+            function _getFp() {
+                if (_w._0x_fp) return String(_w._0x_fp).trim();
+                try {
+                    return String(sessionStorage.getItem(_fKey) || localStorage.getItem(_fKey) || '').trim();
+                } catch (_) {
+                    return '';
+                }
+            }
+
+            function _getVid() {
+                if (_w._0x_vid) return String(_w._0x_vid).trim();
+                try {
+                    return String(sessionStorage.getItem(_vKey) || '').trim();
+                } catch (_) {
+                    return '';
+                }
+            }
 
             function _s1(_cd) {
                 if (typeof _w._0x_nuke === 'function') {
@@ -255,20 +289,20 @@
                     _s1(_c([70,51,48,51,95,72,79,78,69,89,80,79,84]));
                     return false;
                 }
-                if (!_w._0x_uid || !/^skynet-/i.test(_w._0x_uid)) {
-                    _s1(_c([70,51,48,51,95,73,78,86,65,76,73,68,95,85,73,68]));
-                    return false;
-                }
                 return true;
             }
 
             function _s3() {
                 const _el = _d.getElementById(_hk);
-                return {
-                    uid: _w._0x_uid || _c([77,73,83,83,73,78,71,95,85,73,68]),
-                    vid: _w._0x_vid || '',
-                    clientIp: _w._0x_cached_ip || _c([85,110,107,110,111,119,110,32,73,80]),
-                    isp: _w._0x_cached_isp || _c([85,110,107,110,111,119,110,32,73,83,80]),
+                const _uid = _getUid();
+                const _fp = _getFp();
+                const _vid = _getVid();
+                return Object.assign({}, _w._0x_clientInfo || {}, {
+                    uid: _uid,
+                    vid: _vid,
+                    fingerprint: _fp,
+                    clientIp: _w._0x_cached_ip || '',
+                    isp: _w._0x_cached_isp || '',
                     trap: _el ? _el.value : '',
                     pageUrl: _w.location.href,
                     platform: navigator.platform || (navigator.userAgentData && navigator.userAgentData.platform) || _c([85,110,107,110,111,119,110]),
@@ -280,20 +314,26 @@
                     touch: navigator.maxTouchPoints || 0,
                     ua: navigator.userAgent,
                     ts: new Date().toISOString()
-                };
+                });
             }
 
             function _s4(_ec, _mi) {
+                const _uid = _getUid();
+                const _fp = _getFp();
+                const _vid = _getVid() || _c([78,79,95,86,73,68]);
+                const _ip = _w._0x_cached_ip || '';
+                const _isp = _w._0x_cached_isp || '';
                 try {
                     const _bd = {
                         action: _c([108,111,103,84,97,109,112,101,114]),
-                        uid: _w._0x_uid || _c([77,73,83,83,73,78,71,95,85,73,68]),
-                        vid: _w._0x_vid || '',
-                        clientIp: _w._0x_cached_ip || _c([85,110,107,110,111,119,110,32,73,80]),
-                        isp: _w._0x_cached_isp || _c([85,110,107,110,111,119,110,32,73,83,80]),
+                        uid: _uid,
+                        fingerprint: _fp,
+                        vid: _vid,
+                        clientIp: _ip,
+                        isp: _isp,
                         pageUrl: _w.location.href,
-                        clientInfo: JSON.stringify(_s3()),
-                        details: `[${_c([68,73,65,71,78,79,83,84,73,67,95,82,69,80,79,82,84])}] Code: ${_ec} | Data: ${JSON.stringify(_mi || {})}`
+                        clientInfo: _s3(),
+                        details: `[${_c([68,73,65,71,78,79,83,84,73,67,95,82,69,80,79,82,84])}] Code: ${_ec} | UID: ${_uid || 'NONE'} | FP: ${_fp || 'NONE'} | Data: ${JSON.stringify(_mi || {})}`
                     };
                     if (navigator.sendBeacon) {
                         navigator.sendBeacon(_ep, new Blob([JSON.stringify(_bd)], { type: 'text/plain' }));
@@ -324,13 +364,16 @@
                 if (!_rw) return null;
                 try {
                     const _nd = JSON.parse(_rw);
-                    if (!_nd || typeof _nd !== 'object' || !_nd.token || !_nd.timestamp) {
-                        _s4(_c([69,82,82,95,83,67,72,69,77,65,95,77,73,83,77,65,84,67,72]));
+                    const _tk = _nd && String(_nd.token || '').trim();
+                    if (!_nd || typeof _nd !== 'object' || !_tk) {
                         return null;
                     }
-                    return _nd;
+                    return {
+                        token: _tk,
+                        email: String(_nd.email || '').trim(),
+                        timestamp: Number(_nd.timestamp) || Date.now()
+                    };
                 } catch (_) {
-                    _s4(_c([69,82,82,95,69,88,67,69,80,84,73,79,78,95,79,67,67,85,82,82,69,68]));
                     return null;
                 }
             }
@@ -339,10 +382,10 @@
                 const _hs = _w.location.hash ? _w.location.hash.substring(1) : '';
                 if (!_hs) return false;
                 const _pm = new URLSearchParams(_hs);
-                const _tk = _pm.get(_c([105,100,95,116,111,107,101,110]));
+                const _tk = String(_pm.get(_c([105,100,95,116,111,107,101,110])) || '').trim();
                 _w.history.replaceState(null, '', _w.location.pathname + _w.location.search);
                 if (!_tk) return false;
-                const _ld = { email: '', token: String(_tk).trim(), timestamp: Date.now() };
+                const _ld = { email: '', token: _tk, timestamp: Date.now() };
                 sessionStorage.setItem(_sk, JSON.stringify(_ld));
                 return true;
             }
@@ -394,20 +437,28 @@
             }
 
             async function _s10(_auth) {
-                if (!_s2()) return;
+                if (!_s2() || !_auth || !_auth.token) return;
                 const _la = _d.getElementById(_c([102,101,101,100,98,97,99,107,76,105,115,116,65,114,101,97]));
                 if (_la) _la.innerHTML = '<div class="loading-text">正在載入您的歷史意見與回覆...</div>';
 
+                const _uid = _getUid();
+                const _fp = _getFp();
+                const _vid = _getVid();
+                const _ip = _w._0x_cached_ip || '';
+                const _isp = _w._0x_cached_isp || '';
+
                 const _bd = {
                     action: _c([103,101,116,77,121,70,101,101,100,98,97,99,107,115]),
-                    email: _auth.email || '',
                     token: _auth.token,
-                    uid: _w._0x_uid,
-                    vid: _w._0x_vid,
-                    clientIp: _w._0x_cached_ip || _c([85,110,107,110,111,119,110,32,73,80]),
-                    isp: _w._0x_cached_isp || _c([85,110,107,110,111,119,110,32,73,83,80]),
+                    id_token: _auth.token,
+                    email: _auth.email || '',
+                    uid: _uid,
+                    fingerprint: _fp,
+                    vid: _vid,
+                    clientIp: _ip,
+                    isp: _isp,
                     pageUrl: _w.location.href,
-                    clientInfo: JSON.stringify(_s3())
+                    clientInfo: _s3()
                 };
 
                 try {
@@ -433,21 +484,21 @@
 
                     if (_dt && _dt.success) {
                         const _emEl = _d.getElementById(_c([108,111,103,103,101,100,69,109,97,105,108]));
-                        const _verEmail = _dt.email || _auth.email || '';
-                        if (_emEl && _verEmail) _emEl.textContent = _verEmail;
-                        if (_verEmail) {
-                            try {
-                                sessionStorage.setItem(_sk, JSON.stringify({
-                                    email: _verEmail,
-                                    token: _auth.token,
-                                    timestamp: Date.now()
-                                }));
-                            } catch (_) {}
+                        const _verEmail = (_dt.email && String(_dt.email).trim()) || _auth.email || '';
+                        if (_emEl) {
+                            _emEl.textContent = _verEmail || '已取得 Token 驗證';
                         }
+                        try {
+                            sessionStorage.setItem(_sk, JSON.stringify({
+                                token: _auth.token,
+                                email: _verEmail,
+                                timestamp: Date.now()
+                            }));
+                        } catch (_) {}
                         if (Array.isArray(_dt.feedbacks) && _dt.feedbacks.length > 0) {
                             _s9(_dt.feedbacks);
                         } else if (_la) {
-                            _la.innerHTML = '<div class="empty-text">目前尚無您使用此信箱提交的意見記錄</div>';
+                            _la.innerHTML = '<div class="empty-text">目前尚無您使用此帳號提交的意見記錄</div>';
                         }
                     } else if (_la) {
                         _la.innerHTML = `<div class="empty-text" style="color: #ef4444;">載入失敗：${_s8((_dt && _dt.error) || '驗證未通過')}</div>`;
@@ -459,13 +510,13 @@
             }
 
             function _s11(_ad) {
-                if (_w._0x_lk) return;
+                if (_w._0x_lk || !_ad || !_ad.token) return;
                 const _pr = _d.getElementById(_c([108,111,103,105,110,80,114,111,109,112,116,65,114,101,97]));
                 const _in = _d.getElementById(_c([117,115,101,114,73,110,102,111,65,114,101,97]));
                 const _em = _d.getElementById(_c([108,111,103,103,101,100,69,109,97,105,108]));
                 if (_pr) _pr.style.display = 'none';
                 if (_in) _in.style.display = 'flex';
-                if (_em && _ad.email) _em.textContent = _ad.email;
+                if (_em) _em.textContent = _ad.email || '已取得 Token 驗證';
                 _s10(_ad);
                 _s7();
             }
@@ -498,18 +549,6 @@
                 }
             });
 
-            _w.addEventListener('storage', function(_ev) {
-                if (_ev.key === _sk) {
-                    if (_ev.newValue !== _ev.oldValue) {
-                        _s4(_c([69,82,82,95,83,84,79,82,65,71,69,95,77,85,84,65,84,73,79,78]), {
-                            prev: _ev.oldValue,
-                            next: _ev.newValue
-                        });
-                    }
-                    location.reload();
-                }
-            });
-
             _w.addEventListener('load', function() {
                 if (!_s2()) return;
                 const _it = (typeof _w._0x_fastFetchIpAndSync === 'function')
@@ -520,12 +559,9 @@
                     if (_w._0x_lk) return;
                     const _af = () => {
                         if (_w._0x_lk) return;
-                        if (_s6()) {
-                            location.reload();
-                            return;
-                        }
+                        _s6();
                         const _ad = _s5();
-                        if (!_ad) return;
+                        if (!_ad || !_ad.token) return;
                         _ad.timestamp = Date.now();
                         sessionStorage.setItem(_sk, JSON.stringify(_ad));
                         _s11(_ad);
