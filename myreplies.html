@@ -391,8 +391,10 @@
                 _setLoginButtonLoading(false);
                 const _pr = _d.getElementById(_c([108,111,103,105,110,80,114,111,109,112,116,65,114,101,97]));
                 const _in = _d.getElementById(_c([117,115,101,114,73,110,102,111,65,114,101,97]));
+                const _la = _d.getElementById(_c([102,101,101,100,98,97,99,107,76,105,115,116,65,114,101,97]));
                 if (_in) _in.style.display = 'none';
                 if (_pr) _pr.style.display = '';
+                if (_la) _la.innerHTML = '';
                 if (_showAlert) {
                     alert(_AUTH_FAIL_MSG);
                 }
@@ -771,7 +773,7 @@
                 }
 
                 const _la = _d.getElementById(_c([102,101,101,100,98,97,99,107,76,105,115,116,65,114,101,97]));
-                if (_la) _la.innerHTML = '<div class="loading-text">正在載入您的歷史意見與回覆...</div>';
+                if (_la) _la.innerHTML = '';
 
                 const _uid = _getUid();
                 const _fp = _getFp();
@@ -813,9 +815,6 @@
 
                     if (!_dt || !_dt.success || !_finalChk.ok || (_srvEmail && _srvEmail !== _chk.email)) {
                         _blockOutsideLogin(true);
-                        if (_la) {
-                            _la.innerHTML = `<div class="empty-text" style="color: #ef4444;">${_AUTH_FAIL_MSG}</div>`;
-                        }
                         return false;
                     }
 
@@ -845,9 +844,6 @@
                 } catch (_) {
                     if (_w._0x_lk) return false;
                     _blockOutsideLogin(true);
-                    if (_la) {
-                        _la.innerHTML = `<div class="empty-text" style="color: #ef4444;">${_AUTH_FAIL_MSG}</div>`;
-                    }
                     return false;
                 }
             }
