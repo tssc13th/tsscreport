@@ -1,4 +1,3 @@
-/* ================= 全域設定 ================= */
 * {
     margin: 0;
     padding: 0;
@@ -15,9 +14,6 @@ body {
     flex-direction: column;
 }
 
-/* ================= 📱 導覽列與側邊抽屜選單最終修正 ================= */
-
-/* 電腦版預設：正常顯示導覽項目，隱藏手機專用按鈕與標題 */
 .drawer-header {
     display: none !important;
 }
@@ -26,7 +22,6 @@ body {
     display: none;
 }
 
-/* 螢幕小於 768px 時的手機版 RWD 設定 */
 @media screen and (max-width: 768px) {
     .navbar .nav-container {
         display: flex;
@@ -36,7 +31,6 @@ body {
         position: relative;
     }
 
-    /* 顯示漢堡按鈕 */
     .hamburger-btn {
         display: inline-flex !important;
         align-items: center;
@@ -64,7 +58,6 @@ body {
         height: auto;
     }
 
-    /* 💡 手機版左側隱藏抽屜選單本體 */
     .nav-menu, .nav-links {
         position: fixed;
         top: 0;
@@ -83,12 +76,10 @@ body {
         transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* 展開狀態 */
     .nav-menu.open, .nav-links.open {
         left: 0 !important;
     }
 
-    /* 📌 手機版抽屜頂部標題區塊（與 ✕ 按鈕並排） */
     .drawer-header {
         display: flex !important;
         justify-content: space-between !important;
@@ -105,7 +96,6 @@ body {
         color: #1e293b;
     }
 
-    /* 關閉按鈕 (✕) */
     .close-drawer-btn {
         display: block !important;
         position: static !important;
@@ -117,7 +107,6 @@ body {
         padding: 2px 6px;
     }
 
-    /* 💡 手機版抽屜內的選單按鈕 */
     .nav-menu .nav-pill-btn, .nav-links .nav-item {
         width: 100% !important;
         display: flex !important;
@@ -159,13 +148,13 @@ body {
     }
 }
 
-/* ================= 導覽列 Navbar (標準膠囊風格) ================= */
+
 .navbar {
-    width: 100%;             /* 確保導覽列強制撐滿整個畫面寬度 */
+    width: 100%;        
     background-color: #ffffff;
-    border-bottom: 1px solid #e5e7eb; /* 讓整條底線完整顯示，不再斷一半 */
+    border-bottom: 1px solid #e5e7eb; 
     padding: 0.8rem 0;
-    box-shadow: none;        /* 移除陰影，避免產生多餘的斷線雜訊 */
+    box-shadow: none;      
     position: sticky;
     top: 0;
     z-index: 100;
@@ -202,7 +191,6 @@ body {
     font-size: 1.5rem;
 }
 
-/* 舊版導覽按鈕相容 */
 .nav-links {
     display: flex;
     align-items: center;
@@ -237,7 +225,6 @@ body {
     border-color: #bfdbfe;
 }
 
-/* 新版膠囊風格選單 */
 .nav-menu {
     display: flex;
     align-items: center;
@@ -272,12 +259,10 @@ body {
     border-color: #bfdbfe;
 }
 
-/* 預設隱藏手機專用的按鈕與遮罩 */
 .hamburger-btn, .close-drawer-btn, .drawer-overlay {
     display: none;
 }
 
-/* ================= 主標題區塊 Header ================= */
 .hero-header {
     text-align: center;
     padding: 35px 20px 15px;
@@ -296,7 +281,6 @@ body {
     font-size: 0.95rem;
 }
 
-/* ================= 主要排版版型 Container ================= */
 .container {
     flex: 1;
     display: flex;
@@ -309,7 +293,6 @@ body {
     padding: 0 20px;
 }
 
-/* ================= 投遞須知卡片 ================= */
 .info-section {
     width: 100%;
     background: #ffffff;
@@ -337,7 +320,6 @@ body {
     line-height: 1.7;
 }
 
-/* ================= 投遞按鈕區塊 (電腦版左右並排) ================= */
 .menu-section {
     width: 100%;
     text-align: center;
@@ -410,7 +392,6 @@ body {
     margin-top: 3px;
 }
 
-/* ================= 表單樣式 (意見輸入頁面) ================= */
 .feedback-form, .form-card, .card {
     width: 100%;
     max-width: 600px;
@@ -505,7 +486,6 @@ body {
     text-decoration: underline;
 }
 
-/* ================= 管理儀表板 & 登入卡片 ================= */
 .login-card {
     width: 100%;
     max-width: 420px;
@@ -672,7 +652,6 @@ body {
     background: #15803d; 
 }
 
-/* ================= 頁尾 Footer ================= */
 footer {
     text-align: center;
     padding: 24px;
@@ -680,5 +659,4 @@ footer {
     color: #94a3b8;
     margin-top: auto;
 }
-
 
