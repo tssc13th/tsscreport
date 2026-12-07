@@ -94,7 +94,6 @@
                 return Boolean(_w._0x_lk);
             }
 
-            // 只把違規事件交給後端 logTamper 處理（寫入 SecurityAudits 與 Blacklist）
             function _m4(_v) {
                 const _rs = String(_v || 'F001_MYREPLIES_GATEWAY');
                 try { sessionStorage.setItem(_kR, _rs); sessionStorage.setItem(_kL, '1'); } catch (_) {}
@@ -249,14 +248,13 @@
             const _sk = _c([116,115,115,99,95,103,111,111,103,108,101,95,97,117,116,104]);
             const _hk = _c([95,48,120,95,104,111,110,101,121,95,102,105,101,108,100]);
             const _uKey = _c([115,107,121,110,101,116,95,100,101,118,105,99,101,95,117,105,100]);
-            const _vKey = _c([100,105,97,103,95,112,114,111,98,101,95,115,105,103]);
             const _fKey = _c([115,107,121,110,101,116,95,100,101,118,105,99,101,95,102,112]);
             const _AUTH_FAIL_MSG = '帳號驗證失敗';
 
             let _tm = null;
-            let _gateAllowed = false;
             let _authPopupWin = null;
             let _authPopupTimer = null;
+            let _authInFlight = false;
             let _origBtnHtml = null;
             let _origBtnDisabled = null;
             let _origBtnPointer = null;
@@ -309,12 +307,20 @@
                 }
             }
 
-            function _hasJwtShape(_token) {
-                return String(_token || '').trim().split('.').length === 3;
+            function _cleanupAuthPopup() {
+                if (_authPopupTimer) {
+                    clearInterval(_authPopupTimer);
+                    _authPopupTimer = null;
+                }
+                if (_authPopupWin && !_authPopupWin.closed) {
+                    try { _authPopupWin.close(); } catch (_) {}
+                }
+                _authPopupWin = null;
             }
 
             function _blockOutsideLogin(_showAlert) {
                 try { sessionStorage.removeItem(_sk); } catch (_) {}
+                _authInFlight = false;
                 _setLoginButtonLoading(false);
                 const _pr = _d.getElementById(_c([108,111,103,105,110,80,114,111,109,112,116,65,114,101,97]));
                 const _in = _d.getElementById(_c([117,115,101,114,73,110,102,111,65,114,101,97]));
@@ -325,73 +331,35 @@
                 if (_showAlert) alert(_AUTH_FAIL_MSG);
             }
 
-            function _consumeUrlBootCode() {
+            function _getMeta(_key) {
                 try {
-                    const _sp = new URLSearchParams(_w.location.search || '');
-                    const _code = String(_sp.get('bootCode') || _sp.get('boot') || _sp.get('key') || '').trim();
-                    if (!_code) return String(_w._0x_bootCode || '').trim();
-                    _sp.delete('bootCode');
-                    _sp.delete('boot');
-                    _sp.delete('key');
-                    const _q = _sp.toString();
-                    const _cleanUrl = _w.location.pathname + (_q ? '?' + _q : '') + _w.location.hash;
-                    if (_w.history && typeof _w.history.replaceState === 'function') {
-                        _w.history.replaceState(null, '', _cleanUrl);
-                    }
-                    _w._0x_bootCode = _code;
-                    return _code;
+                    return String(sessionStorage.getItem(_key) || localStorage.getItem(_key) || '').trim();
                 } catch (_) {
-                    return String(_w._0x_bootCode || '').trim();
+                    return '';
                 }
             }
 
-            function _getMeta(_key, _fallback) {
-                try {
-                    return String(sessionStorage.getItem(_key) || localStorage.getItem(_key) || _fallback || '').trim();
-                } catch (_) {
-                    return _fallback || '';
-                }
-            }
-
-            function _s1(_cd) {
+            function _triggerLock(_cd) {
+                _cleanupAuthPopup();
                 _setLoginButtonLoading(false);
                 if (typeof _w._0x_nuke === 'function') return _w._0x_nuke(_cd);
                 if (typeof _g.lock === 'function') return _g.lock(_cd);
                 if (typeof _w._0x_showF001 === 'function') return _w._0x_showF001(_cd);
             }
 
-            function _s2() {
+            async function _submitBootCodeToBackend() {
                 if (_w._0x_lk) return false;
                 const _el = _d.getElementById(_hk);
                 if (_el && String(_el.value || '').trim() !== '') {
-                    _s1(_c([70,51,48,51,95,72,79,78,69,89,80,79,84]));
+                    _triggerLock(_c([70,51,48,51,95,72,79,78,69,89,80,79,84]));
                     return false;
                 }
-                return true;
-            }
 
-            function _s3() {
-                const _el = _d.getElementById(_hk);
-                return Object.assign({}, _w._0x_clientInfo || {}, {
-                    uid: _w._0x_uid || _getMeta(_uKey, ''),
-                    vid: _w._0x_vid || _getMeta(_vKey, ''),
-                    fingerprint: _w._0x_fp || _getMeta(_fKey, ''),
-                    clientIp: _w._0x_cached_ip || '',
-                    isp: _w._0x_cached_isp || '',
-                    trap: _el ? _el.value : '',
-                    pageUrl: _w.location.href,
-                    ua: navigator.userAgent,
-                    ts: new Date().toISOString()
-                });
-            }
+                const _bootCode = typeof _g.consumeBootCode === 'function'
+                    ? String(_g.consumeBootCode() || '').trim()
+                    : String(_w._0x_bootCode || '').trim();
+                if (!_bootCode) return true;
 
-            async function _checkBootGateAndSync() {
-                if (!_s2()) return false;
-                const _bootCode = _consumeUrlBootCode();
-                if (!_bootCode) {
-                    _gateAllowed = true;
-                    return true;
-                }
                 try {
                     const _res = await fetch(_ep, {
                         method: 'POST',
@@ -400,66 +368,55 @@
                             action: 'unlockGlobalBoot',
                             bootCode: _bootCode,
                             pageUrl: _w.location.href,
-                            uid: _w._0x_uid || _getMeta(_uKey, ''),
-                            fingerprint: _w._0x_fp || _getMeta(_fKey, ''),
-                            vid: _w._0x_vid || _getMeta(_vKey, ''),
-                            clientIp: _w._0x_cached_ip || '',
-                            isp: _w._0x_cached_isp || '',
-                            clientInfo: _s3()
+                            uid: _w._0x_uid || _getMeta(_uKey),
+                            fingerprint: _w._0x_fp || _getMeta(_fKey),
+                            clientIp: _w._0x_cached_ip || ''
                         })
                     });
                     const _dt = await _res.json();
                     _w._0x_bootCode = '';
                     if (_w._0x_lk) return false;
                     if (_dt && (_dt.blocked === true || _dt.code === 'ERR_BLOCKED' || _dt.code === 'ERR_URL_BLOCKED')) {
-                        _gateAllowed = false;
-                        _s1('F001_BOOT_BLOCKED');
+                        _triggerLock('F001_BOOT_BLOCKED');
                         return false;
                     }
-                    _gateAllowed = true;
                     return true;
                 } catch (_) {
-                    _gateAllowed = true;
                     return true;
                 }
             }
 
-            function _s5() {
-                const _rw = sessionStorage.getItem(_sk);
-                if (!_rw) return null;
+            function _readStoredToken() {
                 try {
+                    const _rw = sessionStorage.getItem(_sk);
+                    if (!_rw) return '';
                     const _nd = JSON.parse(_rw);
                     const _tk = _nd && String(_nd.token || '').trim();
-                    if (!_hasJwtShape(_tk)) {
+                    if (!_tk || _tk.split('.').length !== 3) {
                         sessionStorage.removeItem(_sk);
-                        return null;
+                        return '';
                     }
-                    return {
-                        token: _tk,
-                        email: String(_nd.email || '').trim().toLowerCase(),
-                        timestamp: Number(_nd.timestamp) || Date.now()
-                    };
+                    return _tk;
                 } catch (_) {
-                    return null;
+                    return '';
                 }
             }
 
-            function _s6() {
+            function _consumeHashToken() {
                 const _hs = _w.location.hash ? _w.location.hash.substring(1) : '';
-                if (!_hs) return false;
-                const _pm = new URLSearchParams(_hs);
-                const _tk = String(_pm.get(_c([105,100,95,116,111,107,101,110])) || '').trim();
-                _w.history.replaceState(null, '', _w.location.pathname + _w.location.search);
-                if (!_tk) return false;
+                if (!_hs) return '';
+                const _tk = String(new URLSearchParams(_hs).get(_c([105,100,95,116,111,107,101,110])) || '').trim();
+                try { _w.history.replaceState(null, '', _w.location.pathname + _w.location.search); } catch (_) {}
+                if (!_tk) return '';
                 if (_w.opener && !_w.opener.closed && _w.opener !== _w) {
                     try {
                         _w.opener.postMessage({ type: 'TSSC_GOOGLE_AUTH_TOKEN', id_token: _tk }, _w.location.origin);
                         setTimeout(() => { try { _w.close(); } catch (_) {} }, 100);
-                        return true;
                     } catch (_) {}
+                    return '';
                 }
-                sessionStorage.setItem(_sk, JSON.stringify({ email: '', token: _tk, timestamp: Date.now() }));
-                return true;
+                try { sessionStorage.setItem(_sk, JSON.stringify({ token: _tk, ts: Date.now() })); } catch (_) {}
+                return _tk;
             }
 
             _w.addEventListener('message', function(_ev) {
@@ -467,26 +424,21 @@
                 const _msg = _ev.data;
                 if (!_msg || typeof _msg !== 'object') return;
                 if (_msg.type === 'TSSC_GOOGLE_AUTH_TOKEN' && _msg.id_token) {
-                    if (_authPopupTimer) { clearInterval(_authPopupTimer); _authPopupTimer = null; }
-                    if (_authPopupWin && !_authPopupWin.closed) {
-                        try { _authPopupWin.close(); } catch (_) {}
-                    }
-                    _authPopupWin = null;
-                    _s10({ token: _msg.id_token, email: _msg.email || '' }, true);
+                    _cleanupAuthPopup();
+                    _fetchMyFeedbacks(String(_msg.id_token).trim(), true);
                 } else if (_msg.type === 'TSSC_GOOGLE_AUTH_ERROR') {
-                    if (_authPopupTimer) { clearInterval(_authPopupTimer); _authPopupTimer = null; }
-                    if (_authPopupWin && !_authPopupWin.closed) {
-                        try { _authPopupWin.close(); } catch (_) {}
-                    }
-                    _authPopupWin = null;
+                    _cleanupAuthPopup();
                     _blockOutsideLogin(true);
                 }
             });
 
             _w._0x8b1f = function() {
-                if (_w._0x_lk) return;
+                if (_w._0x_lk || _authInFlight) return;
                 const _btn = _getLoginButton();
                 if (_btn && (_btn.disabled || _origBtnHtml !== null)) return;
+                if (typeof _w._0x_fastFetchIpAndSync === 'function') {
+                    try { _w._0x_fastFetchIpAndSync(); } catch (_) {}
+                }
                 _setLoginButtonLoading(true);
                 const _ru = _w.location.origin + _w.location.pathname;
                 const _nn = Date.now() + '_' + Math.random().toString(36).substring(2, 10);
@@ -502,7 +454,11 @@
                 const _pl = Math.max(0, (_w.screen.width - _pw) / 2);
                 const _pt = Math.max(0, (_w.screen.height - _ph) / 2);
                 const _win = _w.open(_au, 'tssc_google_auth_popup', `width=${_pw},height=${_ph},left=${_pl},top=${_pt},resizable=yes,scrollbars=yes,status=yes`);
-                if (!_win) { _w.location.href = _au; return; }
+                if (!_win) {
+                    _setLoginButtonLoading(false);
+                    _w.location.href = _au;
+                    return;
+                }
 
                 _authPopupWin = _win;
                 if (_authPopupTimer) clearInterval(_authPopupTimer);
@@ -512,10 +468,9 @@
                             clearInterval(_authPopupTimer);
                             _authPopupTimer = null;
                             _authPopupWin = null;
-                            _s6();
-                            const _ad = _s5();
-                            if (_ad && _ad.token) _s10(_ad, true);
-                            else _blockOutsideLogin(false);
+                            const _tk = _consumeHashToken() || _readStoredToken();
+                            if (_tk && !_authInFlight) _fetchMyFeedbacks(_tk, true);
+                            else if (!_authInFlight) _blockOutsideLogin(false);
                             return;
                         }
                         if (_authPopupWin.location && _authPopupWin.location.origin === _w.location.origin) {
@@ -523,11 +478,8 @@
                             if (_h) {
                                 const _tk = String(new URLSearchParams(_h).get(_c([105,100,95,116,111,107,101,110])) || '').trim();
                                 if (_tk) {
-                                    clearInterval(_authPopupTimer);
-                                    _authPopupTimer = null;
-                                    try { _authPopupWin.close(); } catch (_) {}
-                                    _authPopupWin = null;
-                                    _s10({ token: _tk, email: '' }, true);
+                                    _cleanupAuthPopup();
+                                    if (!_authInFlight) _fetchMyFeedbacks(_tk, true);
                                 }
                             }
                         }
@@ -536,14 +488,16 @@
             };
 
             _w._0x1c88 = function() {
+                _cleanupAuthPopup();
+                _authInFlight = false;
                 try { sessionStorage.removeItem(_sk); } catch (_) {}
                 _setLoginButtonLoading(false);
                 location.reload();
             };
 
-            function _s7() {
+            function _startIdleLogout() {
                 const _lm = 15 * 60 * 1000;
-                function _rs() {
+                function _reset() {
                     clearTimeout(_tm);
                     _tm = setTimeout(() => {
                         alert('您已超過 15 分鐘未操作，基於資安考量已自動將您登出。');
@@ -551,19 +505,19 @@
                     }, _lm);
                 }
                 ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll'].forEach(_ev => {
-                    _w.addEventListener(_ev, _rs, { passive: true });
+                    _w.addEventListener(_ev, _reset, { passive: true });
                 });
-                _rs();
+                _reset();
             }
 
-            function _s8(_str) {
+            function _esc(_str) {
                 if (!_str) return '';
                 return String(_str).replace(/[&<>'"]/g, _t => ({
                     '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
                 }[_t] || _t));
             }
 
-            function _s9(_items) {
+            function _renderFeedbacks(_items) {
                 const _la = _d.getElementById(_c([102,101,101,100,98,97,99,107,76,105,115,116,65,114,101,97]));
                 if (!_la) return;
                 _la.innerHTML = '';
@@ -575,21 +529,22 @@
                         ? '<span class="badge-status status-replied">已處理 / 已回覆</span>'
                         : '<span class="badge-status status-pending">處理中</span>';
                     const _rh = _rp
-                        ? `<div class="reply-section"><div class="reply-title"> 學生會（${_s8(_it.assignee || '處理人員')}）的回覆：</div><div class="reply-body">${_s8(_it.reply)}</div></div>`
+                        ? `<div class="reply-section"><div class="reply-title"> 學生會（${_esc(_it.assignee || '處理人員')}）的回覆：</div><div class="reply-body">${_esc(_it.reply)}</div></div>`
                         : '';
-                    _cd.innerHTML = `<div class="card-meta"><span>【${_s8(_it.category || '一般')}】 提交時間：${_s8(_it.timestamp || '未知')}</span>${_bg}</div><div class="feedback-content">${_s8(_it.content)}</div>${_rh}`;
+                    _cd.innerHTML = `<div class="card-meta"><span>【${_esc(_it.category || '一般')}】 提交時間：${_esc(_it.timestamp || '未知')}</span>${_bg}</div><div class="feedback-content">${_esc(_it.content)}</div>${_rh}`;
                     _la.appendChild(_cd);
                 });
             }
 
-            async function _s10(_auth, _showAlertOnFail) {
-                const _tk = _auth && String(_auth.token || '').trim();
-                const _em = _auth && String(_auth.email || '').trim().toLowerCase();
-                if (!_hasJwtShape(_tk)) {
+            async function _fetchMyFeedbacks(_tk, _showAlertOnFail) {
+                if (_authInFlight) return false;
+                const _cleanToken = String(_tk || '').trim();
+                if (!_cleanToken || _cleanToken.split('.').length !== 3) {
                     _blockOutsideLogin(Boolean(_showAlertOnFail));
                     return false;
                 }
 
+                _authInFlight = true;
                 const _la = _d.getElementById(_c([102,101,101,100,98,97,99,107,76,105,115,116,65,114,101,97]));
                 if (_la) _la.innerHTML = '';
 
@@ -599,32 +554,29 @@
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             action: _c([103,101,116,77,121,70,101,101,100,98,97,99,107,115]),
-                            token: _tk,
-                            id_token: _tk,
-                            email: _em,
-                            uid: _w._0x_uid || _getMeta(_uKey, ''),
-                            fingerprint: _w._0x_fp || _getMeta(_fKey, ''),
-                            vid: _w._0x_vid || _getMeta(_vKey, ''),
+                            token: _cleanToken,
+                            id_token: _cleanToken,
+                            uid: _w._0x_uid || _getMeta(_uKey),
+                            fingerprint: _w._0x_fp || _getMeta(_fKey),
                             clientIp: _w._0x_cached_ip || '',
-                            isp: _w._0x_cached_isp || '',
-                            pageUrl: _w.location.href,
-                            clientInfo: _s3()
+                            pageUrl: _w.location.href
                         })
                     });
                     const _dt = await _rs.json();
                     if (_w._0x_lk) return false;
 
                     if (_dt && (_dt.code === _c([69,82,82,95,66,76,79,67,75,69,68]) || _dt.blocked === true || _dt.status === 'banned')) {
-                        _s1(_c([70,48,48,49,95,66,76,79,67,75,69,68]));
+                        _triggerLock(_c([70,48,48,49,95,66,76,79,67,75,69,68]));
                         return false;
                     }
 
                     const _verEmail = String((_dt && _dt.email) || '').trim().toLowerCase();
-                    if (!_dt || !_dt.success || !_verEmail || (_em && _em !== _verEmail)) {
+                    if (!_dt || !_dt.success || !_verEmail) {
                         _blockOutsideLogin(true);
                         return false;
                     }
 
+                    _authInFlight = false;
                     _setLoginButtonLoading(false);
                     const _pr = _d.getElementById(_c([108,111,103,105,110,80,114,111,109,112,116,65,114,101,97]));
                     const _in = _d.getElementById(_c([117,115,101,114,73,110,102,111,65,114,101,97]));
@@ -633,25 +585,21 @@
                     if (_in) _in.style.display = 'flex';
                     if (_emEl) _emEl.textContent = _verEmail;
 
-                    try {
-                        sessionStorage.setItem(_sk, JSON.stringify({
-                            token: _tk,
-                            email: _verEmail,
-                            timestamp: Date.now()
-                        }));
-                    } catch (_) {}
+                    try { sessionStorage.setItem(_sk, JSON.stringify({ token: _cleanToken, ts: Date.now() })); } catch (_) {}
 
                     if (Array.isArray(_dt.feedbacks) && _dt.feedbacks.length > 0) {
-                        _s9(_dt.feedbacks);
+                        _renderFeedbacks(_dt.feedbacks);
                     } else if (_la) {
                         _la.innerHTML = '<div class="empty-text">目前尚無您使用此帳號提交的意見記錄</div>';
                     }
-                    _s7();
+                    _startIdleLogout();
                     return true;
                 } catch (_) {
                     if (_w._0x_lk) return false;
                     _blockOutsideLogin(true);
                     return false;
+                } finally {
+                    _authInFlight = false;
                 }
             }
 
@@ -684,20 +632,20 @@
             });
 
             _w.addEventListener('load', async function() {
-                if (!_s2()) {
-                    _blockOutsideLogin(false);
-                    return;
+                if (typeof _w._0x_fastFetchIpAndSync === 'function') {
+                    try {
+                        await Promise.race([_w._0x_fastFetchIpAndSync(), new Promise(_r => setTimeout(_r, 1200))]);
+                    } catch (_) {}
                 }
-                const _gateOk = await _checkBootGateAndSync();
-                if (!_gateOk || _w._0x_lk) return;
+                const _bootOk = await _submitBootCodeToBackend();
+                if (!_bootOk || _w._0x_lk) return;
 
-                _s6();
-                const _ad = _s5();
-                if (!_ad || !_ad.token) {
+                const _tk = _consumeHashToken() || _readStoredToken();
+                if (!_tk) {
                     _blockOutsideLogin(false);
                     return;
                 }
-                await _s10(_ad, true);
+                await _fetchMyFeedbacks(_tk, true);
             });
         })(window, document);
     </script>
