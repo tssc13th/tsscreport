@@ -244,7 +244,7 @@
         <p>胡志明市台灣學校學生會 TSSC13TH © 2026 yucheng</p>
     </footer>
 
-    <script>
+   <script>
         (function(_w, _d) {
             const _g = _w.___g1 || {};
             const _c = _g.dec || (_a => _a.map(_n => String.fromCharCode(_n)).join(''));
@@ -256,9 +256,8 @@
             const _fK = _c([115,107,121,110,101,116,95,100,101,118,105,99,101,95,102,112]);
             const _signedUidRx = /^Skynet-[A-F0-9]{8}$/i;
 
-            let _ls = [];
-            let _ct = 'all';
             let _syncInFlight = false;
+            let _submitInFlight = false;
 
             function _collectFp() {
                 try {
@@ -316,7 +315,7 @@
             }
             _w._0x_fp = _fpV;
 
-            function _r2(_cd) {
+            function _lockByBackend(_cd) {
                 if (typeof _w._0x_nuke === 'function') {
                     _w._0x_nuke(_cd);
                     return;
@@ -359,7 +358,7 @@
             _w._0x_cached_isp = _w._0x_cached_isp || _c([85,110,107,110,111,119,110,32,73,83,80]);
             _w._0x_node_synced = _w._0x_node_synced || false;
 
-            function _r3(_ip) {
+            function _isValidIp(_ip) {
                 if (!_ip || typeof _ip !== 'string') return false;
                 const _s = _ip.trim();
                 const _4 = /^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
@@ -367,7 +366,7 @@
                 return _4.test(_s) || (_s.includes(':') && _6.test(_s));
             }
 
-            function _r4(_id) {
+            function _applyIssuedUid(_id) {
                 if (_id && typeof _id === 'string' && _signedUidRx.test(_id.trim())) {
                     const _z = 'Skynet-' + _id.trim().slice(-8).toUpperCase();
                     _w._0x_uid = _z;
@@ -378,10 +377,10 @@
                 }
             }
 
-            function _r5() {
+            function _checkBackendStatus() {
                 if (_w._0x_lk) return Promise.resolve(true);
                 if (_g.hasLock && _g.hasLock()) {
-                    _r2(_c([70,48,48,49,95,80,69,82,83,73,83,84,69,78,84,95,76,79,67,75]));
+                    _lockByBackend(_c([70,48,48,49,95,80,69,82,83,73,83,84,69,78,84,95,76,79,67,75]));
                     return Promise.resolve(true);
                 }
                 const _p = new URLSearchParams({
@@ -389,17 +388,17 @@
                     uid: _w._0x_uid || '',
                     fingerprint: _w._0x_fp || '',
                     vid: _w._0x_vid || '',
-                    clientIp: _r3(_w._0x_cached_ip) ? _w._0x_cached_ip : '',
+                    clientIp: _isValidIp(_w._0x_cached_ip) ? _w._0x_cached_ip : '',
                     pageUrl: _w.location.href,
                     _t: String(Date.now())
                 });
-                return fetch(_ep + '?' + _p.toString(), { cache: 'no-store' })
+                return fetch(_ep + '?' + _p.toString(), { cache: 'no-store', redirect: 'follow' })
                     .then(_r => _r.json())
                     .then(_j => {
                         if (_w._0x_lk) return true;
-                        if (_j && _j.uid) _r4(_j.uid);
+                        if (_j && _j.uid) _applyIssuedUid(_j.uid);
                         if (_j && (_j.blocked === true || _j.banned === true)) {
-                            _r2(_c([70,48,48,49,95,66,65,67,75,69,78,68,95,66,76,65,67,75,76,73,83,84,69,68]));
+                            _lockByBackend(_c([70,48,48,49,95,66,65,67,75,69,78,68,95,66,76,65,67,75,76,73,83,84,69,68]));
                             return true;
                         }
                         return false;
@@ -407,7 +406,7 @@
                     .catch(() => false);
             }
 
-            function _r6() {
+            function _syncNodeToBackend() {
                 if (_w._0x_lk || (_g.hasLock && _g.hasLock()) || _w._0x_node_synced || _syncInFlight) return Promise.resolve(false);
                 if (!_w._0x_fp && !_w._0x_uid) return Promise.resolve(false);
 
@@ -415,13 +414,14 @@
                 return fetch(_ep, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    redirect: 'follow',
                     body: JSON.stringify({
                         action: _c([115,121,110,99,67,108,105,101,110,116,78,111,100,101]),
                         autoRegister: !_w._0x_uid,
                         uid: _w._0x_uid || '',
                         fingerprint: _w._0x_fp || '',
                         vid: _w._0x_vid,
-                        clientIp: _r3(_w._0x_cached_ip) ? _w._0x_cached_ip : '',
+                        clientIp: _isValidIp(_w._0x_cached_ip) ? _w._0x_cached_ip : '',
                         isp: _w._0x_cached_isp,
                         pageUrl: _w.location.href,
                         ts: new Date().toISOString()
@@ -429,7 +429,7 @@
                 })
                 .then(_r => _r.json().catch(() => ({})))
                 .then(_j => {
-                    if (_j && _j.uid) _r4(_j.uid);
+                    if (_j && _j.uid) _applyIssuedUid(_j.uid);
                     if (_j && _j.success !== false && _j.blocked !== true) {
                         _w._0x_node_synced = true;
                         return true;
@@ -442,38 +442,32 @@
                 });
             }
 
-            function _r7() {
+            function _fetchIpAndSync() {
                 if (_w._0x_lk || (_g.hasLock && _g.hasLock())) return Promise.resolve('');
-                if (_r3(_w._0x_cached_ip)) {
-                    if (!_w._0x_node_synced) _r6();
+                if (_isValidIp(_w._0x_cached_ip)) {
+                    if (!_w._0x_node_synced) _syncNodeToBackend();
                     return Promise.resolve(_w._0x_cached_ip);
                 }
-                const _a = fetch(_c([104,116,116,112,115,58,47,47,97,112,105,46,105,112,105,102,121,46,111,114,103,63,102,111,114,109,97,116,61,106,115,111,110]), { cache: 'no-store' })
-                    .then(_r => _r.json())
-                    .then(_j => {
-                        if (_j && _r3(_j.ip) && !_r3(_w._0x_cached_ip)) { _w._0x_cached_ip = _j.ip.trim(); _r6(); }
-                        return _j && _j.ip ? _j.ip.trim() : '';
-                    }).catch(() => '');
-                const _b = fetch(_c([104,116,116,112,115,58,47,47,105,112,97,112,105,46,99,111,47,106,115,111,110,47]), { cache: 'no-store' })
-                    .then(_r => _r.json())
-                    .then(_j => {
-                        if (_j && _j.org) _w._0x_cached_isp = String(_j.org).trim();
-                        if (_j && _r3(_j.ip) && !_r3(_w._0x_cached_ip)) { _w._0x_cached_ip = _j.ip.trim(); _r6(); }
-                        return _j && _j.ip ? _j.ip.trim() : '';
-                    }).catch(() => '');
 
-                return Promise.race([_a.then(_x => _x || _b), _b.then(_x => _x || _a)]).then(() => {
-                    Promise.allSettled([_a, _b]).then(() => {
-                        if (!_w._0x_node_synced) _r6();
+                return fetch(_c([104,116,116,112,115,58,47,47,97,112,105,46,105,112,105,102,121,46,111,114,103,63,102,111,114,109,97,116,61,106,115,111,110]), { cache: 'no-store' })
+                    .then(_r => _r.ok ? _r.json() : null)
+                    .then(_j => {
+                        if (_j && _isValidIp(_j.ip) && !_isValidIp(_w._0x_cached_ip)) {
+                            _w._0x_cached_ip = _j.ip.trim();
+                        }
+                        if (!_w._0x_node_synced) _syncNodeToBackend();
+                        return _w._0x_cached_ip || '';
+                    })
+                    .catch(() => {
+                        if (!_w._0x_node_synced) _syncNodeToBackend();
+                        return _w._0x_cached_ip || '';
                     });
-                    return _w._0x_cached_ip;
-                });
             }
 
-            _w._0x_fastFetchIpAndSync = _r7;
-            _w._0x_isValidIp = _r3;
-            _w._0x_applyIssuedUid = _r4;
-            _w._0x_checkBlacklistBan = _r5;
+            _w._0x_fastFetchIpAndSync = _fetchIpAndSync;
+            _w._0x_isValidIp = _isValidIp;
+            _w._0x_applyIssuedUid = _applyIssuedUid;
+            _w._0x_checkBlacklistBan = _checkBackendStatus;
 
             _w._0x_nuke = function(_rsn) {
                 const _k = _rsn || _c([70,51,48,51,95,83,69,67,85,82,73,84,89,95,86,73,79,76,65,84,73,79,78]);
@@ -502,128 +496,23 @@
                 _w._0x_nuke(_c([70,51,48,51,95,67,79,78,84,69,88,84,95,77,69,78,85]));
             });
 
-            function _r8() {
-                if (_w._0x_lk) return false;
+            function _collectClientTelemetry() {
                 const _el = _d.getElementById(_hk);
-                if (_el && String(_el.value || '').trim() !== '') {
-                    _r2(_c([70,51,48,51,95,72,79,78,69,89,80,79,84]));
-                    return false;
-                }
-                return true;
-            }
-
-            function _r9(_s) {
-                if (!_s) return '';
-                return String(_s).replace(/[&<>'"]/g, _t => ({
-                    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-                }[_t] || _t));
-            }
-
-            function _r10(_rows) {
-                const _box = _d.getElementById(_c([112,117,98,108,105,99,45,114,101,112,108,121,45,108,105,115,116]));
-                if (!_box) return;
-                if (!_rows || _rows.length === 0) {
-                    _box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:40px;">沒有找到符合條件的匿名意見紀錄。</p>';
-                    return;
-                }
-
-                _box.innerHTML = _rows.map(_it => {
-                    const _tm = _it.created_at ? new Date(_it.created_at).toLocaleString('zh-TW') : '';
-                    const _as = _it.target_assignee || _it.assignee || '學生會';
-                    return `
-                        <div class="public-card">
-                            <div class="card-header">
-                                <div>
-                                    <span class="tag-category">${_r9(_it.category || '一般')}</span>
-                                    <span class="tag-assignee">負責處理：${_r9(_as)}</span>
-                                </div>
-                                <small style="color:#94a3b8;">${_r9(_tm)}</small>
-                            </div>
-
-                            <div class="question-box">
-                                <strong> 同學建言：</strong>
-                                <p style="margin-top:6px; white-space: pre-line;">${_r9(_it.content || '')}</p>
-                            </div>
-
-                            <div class="reply-box">
-                                <strong> 學生會回覆：</strong>
-                                <p style="margin-top:6px; white-space: pre-line;">${_r9(_it.reply_content || '')}</p>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            function _r11() {
-                if (_w._0x_lk) return;
-                const _in = _d.getElementById(_c([115,101,97,114,99,104,73,110,112,117,116]));
-                const _kw = _in ? String(_in.value || '').trim().toLowerCase() : '';
-                const _ft = _ls.filter(_it => {
-                    const _mc = (_ct === 'all') || (_it.category === _ct);
-                    const _cb = String(_it.content || '').toLowerCase();
-                    const _rb = String(_it.reply_content || '').toLowerCase();
-                    const _mk = !_kw || _cb.includes(_kw) || _rb.includes(_kw);
-                    return _mc && _mk;
-                });
-                _r10(_ft);
-            }
-
-            _w._0x_srch = function() {
-                if (_w._0x_lk) return;
-                _r11();
-            };
-
-            _w._0x_flt = function(_cat, _ev) {
-                if (_w._0x_lk) return;
-                _ct = _cat;
-                _d.querySelectorAll('.filter-btn').forEach(_b => _b.classList.remove(_c([97,99,116,105,118,101])));
-                if (_ev && _ev.target) _ev.target.classList.add(_c([97,99,116,105,118,101]));
-                _r11();
-            };
-
-            function _r12() {
-                if (!_r8()) return;
-                const _q = new URLSearchParams({
-                    action: _c([103,101,116,80,117,98,108,105,99,82,101,112,108,105,101,115]),
+                return {
                     uid: _w._0x_uid || '',
                     fingerprint: _w._0x_fp || '',
                     vid: _w._0x_vid || '',
-                    clientIp: _r3(_w._0x_cached_ip) ? _w._0x_cached_ip : '',
+                    clientIp: _isValidIp(_w._0x_cached_ip) ? _w._0x_cached_ip : '',
+                    isp: _w._0x_cached_isp || _c([85,110,107,110,111,119,110,32,73,83,80]),
+                    trap: _el ? _el.value : '',
                     pageUrl: _w.location.href,
-                    _t: String(Date.now())
-                });
-
-                fetch(`${_ep}?${_q.toString()}`, { cache: 'no-store' })
-                    .then(_res => {
-                        if (!_res.ok) throw new Error(`HTTP error! status: ${_res.status}`);
-                        return _res.json();
-                    })
-                    .then(_dt => {
-                        if (_w._0x_lk) return;
-                        if (_dt && _dt.uid) _r4(_dt.uid);
-                        if (_dt && (_dt.blocked === true || _dt.code === _c([69,82,82,95,66,76,79,67,75,69,68]))) {
-                            _r2(_c([70,48,48,49,95,66,65,67,75,69,78,68]));
-                            return;
-                        }
-                        if (_dt && _dt.status === 'locked') {
-                            const _box = _d.getElementById(_c([112,117,98,108,105,99,45,114,101,112,108,121,45,108,105,115,116]));
-                            if (_box) _box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:40px;">系統目前未開放或已鎖定。</p>';
-                            return;
-                        }
-                        _ls = Array.isArray(_dt) ? _dt : (_dt && Array.isArray(_dt.data) ? _dt.data : []);
-                        _r11();
-                    })
-                    .catch(_err => {
-                        if (_w._0x_lk) return;
-                        const _box = _d.getElementById(_c([112,117,98,108,105,99,45,114,101,112,108,121,45,108,105,115,116]));
-                        if (_box) {
-                            _box.innerHTML =
-                                `<p style="text-align:center; color:#ef4444; padding:40px;">
-                                    載入失敗：${_r9((_err && _err.message) || '無法連線至伺服器')}<br>
-                                    <small style="color:#94a3b8;">請確認 Google Apps Script 部署設定是否開放給「所有人 (Anyone)」</small>
-                                 </p>`;
-                        }
-                    });
+                    ua: navigator.userAgent,
+                    platform: navigator.platform || _c([85,110,107,110,111,119,110]),
+                    res: (_w.screen ? _w.screen.width + 'x' + _w.screen.height : '0x0'),
+                    lang: navigator.language || '',
+                    tz: (Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone : '',
+                    ts: new Date().toISOString()
+                };
             }
 
             const _dId = _c([110,97,118,68,114,97,119,101,114]);
@@ -645,9 +534,9 @@
                 if (_w._0x_lk) return;
                 const _dr = _d.getElementById(_dId);
                 const _ov = _d.getElementById(_oId);
-                const _hb = _d.querySelector('.hamburger-btn');
+                const _btn = _d.querySelector('.hamburger-btn');
                 if (_dr && _dr.classList.contains(_opC)) {
-                    if (!_dr.contains(_ev.target) && (!_hb || !_hb.contains(_ev.target))) {
+                    if (!_dr.contains(_ev.target) && (!_btn || !_btn.contains(_ev.target))) {
                         _dr.classList.remove(_opC);
                         if (_ov) _ov.classList.remove(_acC);
                     }
@@ -655,15 +544,105 @@
             });
 
             _w.addEventListener('load', function() {
-                if (!_r8()) return;
-                const _it = Promise.race([_r7(), new Promise(_r => setTimeout(_r, 1200))]);
-                _it.finally(() => {
-                    if (_w._0x_lk) return;
-                    _r5().then(_bn => {
-                        if (!_bn && !_w._0x_lk) _r12();
-                    });
+                Promise.race([_fetchIpAndSync(), new Promise(_r => setTimeout(_r, 800))]).finally(() => {
+                    if (!_w._0x_lk) _checkBackendStatus();
                 });
             });
+
+            async function _sendAnonymousFeedback(_asV, _ctV, _cnV, _retriedWithNewUid) {
+                const _tg = _asV === '' ? '學生會' : _asV;
+                const _bd = {
+                    action: _c([97,100,100,70,101,101,100,98,97,99,107]),
+                    type: _c([97,110,111,110,121,109,111,117,115]),
+                    autoRegister: !_w._0x_uid,
+                    name: '匿名',
+                    class_name: '',
+                    email: '',
+                    target_assignee: _tg,
+                    assignee: _tg,
+                    category: _ctV,
+                    content: _cnV,
+                    uid: _w._0x_uid || '',
+                    fingerprint: _w._0x_fp || '',
+                    vid: _w._0x_vid || '',
+                    clientIp: _isValidIp(_w._0x_cached_ip) ? _w._0x_cached_ip : '',
+                    isp: _w._0x_cached_isp || _c([85,110,107,110,111,119,110,32,73,83,80]),
+                    pageUrl: _w.location.href,
+                    clientInfo: JSON.stringify(_collectClientTelemetry())
+                };
+
+                const _rs = await fetch(_ep, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    redirect: 'follow',
+                    body: JSON.stringify(_bd)
+                });
+                const _txt = await _rs.text();
+                const _dt = JSON.parse(_txt);
+                if (!_dt || _w._0x_lk) return null;
+
+                if (_dt.uid) _applyIssuedUid(_dt.uid);
+
+                if (!_dt.success && (_dt.code === 'ERR_NO_UID' || _dt.code === 'ERR_UNVERIFIED_UID' || _dt.autoRegistered) && _dt.uid && !_retriedWithNewUid) {
+                    return _sendAnonymousFeedback(_asV, _ctV, _cnV, true);
+                }
+
+                return _dt;
+            }
+
+            const _fm = _d.getElementById(_c([97,110,111,110,121,109,111,117,115,70,111,114,109]));
+            if (_fm) {
+                _fm.addEventListener('submit', function(_ev) {
+                    _ev.preventDefault();
+                    if (_submitInFlight || _w._0x_lk) return;
+
+                    const _asEl = _d.getElementById(_c([97,115,115,105,103,110,101,101]));
+                    const _ctEl = _d.getElementById(_c([99,97,116,101,103,111,114,121]));
+                    const _cnEl = _d.getElementById(_c([99,111,110,116,101,110,116]));
+                    const _sbEl = _d.getElementById(_c([115,117,98,109,105,116,66,116,110]));
+
+                    const _asV = _asEl ? String(_asEl.value || '').trim() : '';
+                    const _ctV = _ctEl ? String(_ctEl.value || '') : '';
+                    const _cnV = _cnEl ? String(_cnEl.value || '').trim() : '';
+
+                    if (!_ctV) { alert('請選擇意見類別！'); return; }
+                    if (!_cnV) { alert('請輸入意見內容！'); return; }
+
+                    _submitInFlight = true;
+                    if (_sbEl) {
+                        _sbEl.disabled = true;
+                        _sbEl.textContent = '處理中，請稍候...';
+                    }
+
+                    Promise.race([_fetchIpAndSync(), new Promise(_r => setTimeout(_r, 600))])
+                        .then(() => {
+                            if (_w._0x_lk) return null;
+                            return _sendAnonymousFeedback(_asV, _ctV, _cnV, false);
+                        })
+                        .then(_dt => {
+                            if (!_dt || _w._0x_lk) return;
+                            if (_dt.success) {
+                                alert('意見已成功匿名送出！');
+                                _fm.reset();
+                                _w.location.href = _c([114,101,112,108,105,101,115,46,104,116,109,108]);
+                            } else if (_dt.code === _c([69,82,82,95,66,76,79,67,75,69,68]) || _dt.blocked === true) {
+                                _lockByBackend(_c([70,48,48,49,95,66,65,67,75,69,78,68]));
+                            } else {
+                                alert('送出失敗：' + ((_dt && _dt.error) || '未知錯誤'));
+                            }
+                        })
+                        .catch(() => {
+                            if (!_w._0x_lk) alert('連線發生錯誤，請稍後再試！');
+                        })
+                        .finally(() => {
+                            _submitInFlight = false;
+                            if (_sbEl && !_w._0x_lk) {
+                                _sbEl.disabled = false;
+                                _sbEl.textContent = '確認送出';
+                            }
+                        });
+                });
+            }
         })(window, document);
     </script>
 </body>
