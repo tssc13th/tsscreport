@@ -233,7 +233,7 @@
         <p>胡志明市台灣學校學生會 TSSC13TH © 2026 yucheng</p>
     </footer>
 
-   <script>
+  <script>
         (function(_w, _d) {
             const _g = _w.___g1 || {};
             const _c = _g.dec || (_a => _a.map(_n => String.fromCharCode(_n)).join(''));
@@ -381,7 +381,7 @@
                     pageUrl: _w.location.href,
                     _t: String(Date.now())
                 });
-                return fetch(_ep + '?' + _p.toString(), { cache: 'no-store' })
+                return fetch(_ep + '?' + _p.toString(), { cache: 'no-store', redirect: 'follow' })
                     .then(_r => _r.json())
                     .then(_j => {
                         if (_w._0x_lk) return true;
@@ -403,6 +403,7 @@
                 return fetch(_ep, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    redirect: 'follow',
                     body: JSON.stringify({
                         action: _c([115,121,110,99,67,108,105,101,110,116,78,111,100,101]),
                         autoRegister: !_w._0x_uid,
@@ -430,38 +431,27 @@
                 });
             }
 
+            // 僅使用 ipify 查詢 IP，避免 ipapi.co 429 影響流程
             function _fetchIpAndSync() {
                 if (_w._0x_lk || (_g.hasLock && _g.hasLock())) return Promise.resolve('');
                 if (_isValidIp(_w._0x_cached_ip)) {
                     if (!_w._0x_node_synced) _syncNodeToBackend();
                     return Promise.resolve(_w._0x_cached_ip);
                 }
-                const _a = fetch(_c([104,116,116,112,115,58,47,47,97,112,105,46,105,112,105,102,121,46,111,114,103,63,102,111,114,109,97,116,61,106,115,111,110]), { cache: 'no-store' })
-                    .then(_r => _r.json())
-                    .then(_j => {
-                        if (_j && _isValidIp(_j.ip) && !_isValidIp(_w._0x_cached_ip)) {
-                            _w._0x_cached_ip = _j.ip.trim();
-                            _syncNodeToBackend();
-                        }
-                        return _j && _j.ip ? _j.ip.trim() : '';
-                    }).catch(() => '');
-                const _b = fetch(_c([104,116,116,112,115,58,47,47,105,112,97,112,105,46,99,111,47,106,115,111,110,47]), { cache: 'no-store' })
-                    .then(_r => _r.json())
-                    .then(_j => {
-                        if (_j && _j.org) _w._0x_cached_isp = String(_j.org).trim();
-                        if (_j && _isValidIp(_j.ip) && !_isValidIp(_w._0x_cached_ip)) {
-                            _w._0x_cached_ip = _j.ip.trim();
-                            _syncNodeToBackend();
-                        }
-                        return _j && _j.ip ? _j.ip.trim() : '';
-                    }).catch(() => '');
 
-                return Promise.race([_a.then(_x => _x || _b), _b.then(_x => _x || _a)]).then(() => {
-                    Promise.allSettled([_a, _b]).then(() => {
+                return fetch(_c([104,116,116,112,115,58,47,47,97,112,105,46,105,112,105,102,121,46,111,114,103,63,102,111,114,109,97,116,61,106,115,111,110]), { cache: 'no-store' })
+                    .then(_r => _r.ok ? _r.json() : null)
+                    .then(_j => {
+                        if (_j && _isValidIp(_j.ip) && !_isValidIp(_w._0x_cached_ip)) {
+                            _w._0x_cached_ip = _j.ip.trim();
+                        }
                         if (!_w._0x_node_synced) _syncNodeToBackend();
+                        return _w._0x_cached_ip || '';
+                    })
+                    .catch(() => {
+                        if (!_w._0x_node_synced) _syncNodeToBackend();
+                        return _w._0x_cached_ip || '';
                     });
-                    return _w._0x_cached_ip;
-                });
             }
 
             _w._0x_fastFetchIpAndSync = _fetchIpAndSync;
@@ -544,8 +534,7 @@
             });
 
             _w.addEventListener('load', function() {
-                if (_w._0x_lk) return;
-                Promise.race([_fetchIpAndSync(), new Promise(_r => setTimeout(_r, 1200))]).finally(() => {
+                Promise.race([_fetchIpAndSync(), new Promise(_r => setTimeout(_r, 800))]).finally(() => {
                     if (!_w._0x_lk) _checkBackendStatus();
                 });
             });
@@ -575,9 +564,11 @@
                 const _rs = await fetch(_ep, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    redirect: 'follow',
                     body: JSON.stringify(_bd)
                 });
-                const _dt = await _rs.json();
+                const _txt = await _rs.text();
+                const _dt = JSON.parse(_txt);
                 if (!_dt || _w._0x_lk) return null;
 
                 if (_dt.uid) _applyIssuedUid(_dt.uid);
@@ -613,7 +604,7 @@
                         _sbEl.textContent = '處理中，請稍候...';
                     }
 
-                    Promise.race([_fetchIpAndSync(), new Promise(_r => setTimeout(_r, 1000))])
+                    Promise.race([_fetchIpAndSync(), new Promise(_r => setTimeout(_r, 600))])
                         .then(() => {
                             if (_w._0x_lk) return null;
                             return _sendAnonymousFeedback(_asV, _ctV, _cnV, false);
