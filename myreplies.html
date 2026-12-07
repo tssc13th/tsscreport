@@ -53,7 +53,6 @@
 
             const _initialBootCode = _consumeBootCodeFromUrl();
 
-            // 向後端查詢目前網址與裝置是否已被封鎖（純後端裁決）
             async function _syncBackendLockState() {
                 try {
                     const _uid = _w._0x_uid || localStorage.getItem(_uKey) || '';
@@ -339,6 +338,19 @@
                 }
             }
 
+            function _saveIssuedUid(_uid) {
+                if (!_uid) return;
+                if (typeof _w._0x_applyIssuedUid === 'function') {
+                    _w._0x_applyIssuedUid(_uid);
+                } else {
+                    _w._0x_uid = String(_uid).trim();
+                    try {
+                        localStorage.setItem(_uKey, _w._0x_uid);
+                        sessionStorage.setItem(_uKey, _w._0x_uid);
+                    } catch (_) {}
+                }
+            }
+
             function _triggerLock(_cd) {
                 _cleanupAuthPopup();
                 _setLoginButtonLoading(false);
@@ -376,6 +388,7 @@
                     const _dt = await _res.json();
                     _w._0x_bootCode = '';
                     if (_w._0x_lk) return false;
+                    if (_dt && _dt.uid) _saveIssuedUid(_dt.uid);
                     if (_dt && (_dt.blocked === true || _dt.code === 'ERR_BLOCKED' || _dt.code === 'ERR_URL_BLOCKED')) {
                         _triggerLock('F001_BOOT_BLOCKED');
                         return false;
@@ -425,7 +438,7 @@
                 if (!_msg || typeof _msg !== 'object') return;
                 if (_msg.type === 'TSSC_GOOGLE_AUTH_TOKEN' && _msg.id_token) {
                     _cleanupAuthPopup();
-                    _fetchMyFeedbacks(String(_msg.id_token).trim(), true);
+                    _fetchMyFeedbacks(String(_msg.id_token).trim(), true, false);
                 } else if (_msg.type === 'TSSC_GOOGLE_AUTH_ERROR') {
                     _cleanupAuthPopup();
                     _blockOutsideLogin(true);
@@ -469,7 +482,7 @@
                             _authPopupTimer = null;
                             _authPopupWin = null;
                             const _tk = _consumeHashToken() || _readStoredToken();
-                            if (_tk && !_authInFlight) _fetchMyFeedbacks(_tk, true);
+                            if (_tk && !_authInFlight) _fetchMyFeedbacks(_tk, true, false);
                             else if (!_authInFlight) _blockOutsideLogin(false);
                             return;
                         }
@@ -479,7 +492,7 @@
                                 const _tk = String(new URLSearchParams(_h).get(_c([105,100,95,116,111,107,101,110])) || '').trim();
                                 if (_tk) {
                                     _cleanupAuthPopup();
-                                    if (!_authInFlight) _fetchMyFeedbacks(_tk, true);
+                                    if (!_authInFlight) _fetchMyFeedbacks(_tk, true, false);
                                 }
                             }
                         }
@@ -536,7 +549,7 @@
                 });
             }
 
-            async function _fetchMyFeedbacks(_tk, _showAlertOnFail) {
+            async function _fetchMyFeedbacks(_tk, _showAlertOnFail, _retriedWithNewUid) {
                 if (_authInFlight) return false;
                 const _cleanToken = String(_tk || '').trim();
                 if (!_cleanToken || _cleanToken.split('.').length !== 3) {
@@ -549,21 +562,31 @@
                 if (_la) _la.innerHTML = '';
 
                 try {
+                    const _curUid = _w._0x_uid || _getMeta(_uKey);
+                    const _curFp = _w._0x_fp || _getMeta(_fKey);
                     const _rs = await fetch(_ep, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             action: _c([103,101,116,77,121,70,101,101,100,98,97,99,107,115]),
+                            autoRegister: !_curUid,
                             token: _cleanToken,
                             id_token: _cleanToken,
-                            uid: _w._0x_uid || _getMeta(_uKey),
-                            fingerprint: _w._0x_fp || _getMeta(_fKey),
+                            uid: _curUid,
+                            fingerprint: _curFp,
                             clientIp: _w._0x_cached_ip || '',
                             pageUrl: _w.location.href
                         })
                     });
                     const _dt = await _rs.json();
                     if (_w._0x_lk) return false;
+
+                    if (_dt && _dt.uid) _saveIssuedUid(_dt.uid);
+
+                    if (_dt && !_dt.success && (_dt.code === 'ERR_NO_UID' || _dt.code === 'ERR_UNVERIFIED_UID' || _dt.autoRegistered) && _dt.uid && !_retriedWithNewUid) {
+                        _authInFlight = false;
+                        return _fetchMyFeedbacks(_cleanToken, _showAlertOnFail, true);
+                    }
 
                     if (_dt && (_dt.code === _c([69,82,82,95,66,76,79,67,75,69,68]) || _dt.blocked === true || _dt.status === 'banned')) {
                         _triggerLock(_c([70,48,48,49,95,66,76,79,67,75,69,68]));
@@ -645,7 +668,7 @@
                     _blockOutsideLogin(false);
                     return;
                 }
-                await _fetchMyFeedbacks(_tk, true);
+                await _fetchMyFeedbacks(_tk, true, false);
             });
         })(window, document);
     </script>
