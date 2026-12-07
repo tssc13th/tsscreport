@@ -22,14 +22,9 @@
             const _uKey = _d0([115,107,121,110,101,116,95,100,101,118,105,99,101,95,117,105,100]);
             const _vKey = _d0([100,105,97,103,95,112,114,111,98,101,95,115,105,103]);
             const _fKey = _d0([115,107,121,110,101,116,95,100,101,118,105,99,101,95,102,112]);
+            const _signedUidRx = /^Skynet-[A-F0-9]{8}$/i;
 
-            (function _clearStaleLock() {
-                try {
-                    localStorage.removeItem(_kL);
-                    sessionStorage.removeItem(_kL);
-                    localStorage.removeItem(_kR);
-                } catch (_) {}
-            })();
+            let _observer = null;
 
             function _consumeBootCodeFromUrl() {
                 try {
@@ -75,7 +70,7 @@
 
             function _m1() {
                 const _ttl = _d0([70,48,48,49,32,83,107,121,110,101,116,32,83,101,99,117,114,105,116,121,32,71,97,116,101,119,97,121]);
-                return `<!DOCTYPE html><html lang="en" data-f001-view="1"><head><meta charset="UTF-8"><title>${_ttl}</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><style data-f001-view="1">html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#222222;box-sizing:border-box}.err-page{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:32px 24px;box-sizing:border-box}.err-inner{max-width:780px;width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:48px;flex-wrap:wrap}.err-left{flex:1 1 320px;min-width:260px}.g-logo{font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.1;margin-bottom:22px;user-select:none}.g-b{color:#4285f4}.g-r{color:#ea4335}.g-y{color:#fbbc05}.g-g{color:#34a853}.err-code{font-size:16px;font-weight:700;color:#222222;margin-bottom:14px}.err-code span{font-weight:400;color:#555555}.err-msg{font-size:14px;line-height:1.55;color:#222222;margin:0 0 12px 0}.err-sub{font-size:13px;color:#777777;margin:0}.err-right{flex:0 0 260px;display:flex;align-items:center;justify-content:center}.robot-box{width:250px;height:210px;display:flex;align-items:center;justify-content:center;position:relative}.robot-box img{max-width:100%;max-height:100%;object-fit:contain;display:block}.robot-svg{width:240px;height:200px;display:block}</style></head><body data-f001-view="1"><div class="err-page" data-f001-view="1"><div class="err-inner" data-f001-view="1"><div class="err-left" data-f001-view="1"><div class="g-logo" data-f001-view="1"><span class="g-b">G</span><span class="g-r">o</span><span class="g-y">o</span><span class="g-b">g</span><span class="g-g">l</span><span class="g-r">e</span></div><div class="err-code" data-f001-view="1">F001. <span>That’s an error.</span></div><p class="err-msg" data-f001-view="1">Access blocked by system security or missing valid boot key. This connection has been terminated to protect the portal.</p><p class="err-sub" data-f001-view="1">That’s all we know.</p></div><div class="err-right" data-f001-view="1"><div class="robot-box" data-f001-view="1"><img src="https://www.google.com/images/errors/robot.png" alt="Broken Robot" onload="if(this.naturalWidth<80){this.style.display='none';this.nextElementSibling.style.display='block';}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><svg class="robot-svg" style="display:none" viewBox="0 0 240 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Broken Robot"><line x1="126" y1="20" x2="126" y2="42" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/><circle cx="126" cy="16" r="4.5" stroke="#3b82f6" stroke-width="2.5"/><rect x="102" y="42" width="48" height="36" rx="8" stroke="#3b82f6" stroke-width="2.5"/><circle cx="116" cy="56" r="4" stroke="#3b82f6" stroke-width="2"/><circle cx="136" cy="56" r="4" stroke="#3b82f6" stroke-width="2"/><path d="M114 68 Q126 63 138 68" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/><path d="M102 58 L84 50 L74 36" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 28 L78 38 M74 26 L82 34" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/><rect x="104" y="84" width="44" height="44" rx="5" stroke="#3b82f6" stroke-width="2.5"/><path d="M148 94 L168 106 L176 122" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/><rect x="64" y="138" width="24" height="14" rx="3" stroke="#3b82f6" stroke-width="2"/><rect x="96" y="142" width="22" height="12" rx="3" stroke="#3b82f6" stroke-width="2"/><path d="M162 136 Q178 134 186 146" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/><circle cx="144" cy="148" r="6" stroke="#3b82f6" stroke-width="2"/></svg></div></div></div></div></body></html>`;
+                return `<!DOCTYPE html><html lang="en" data-f001-view="1"><head><meta charset="UTF-8"><title>${_ttl}</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="referrer" content="no-referrer"><style data-f001-view="1">html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#222222;box-sizing:border-box}.err-page{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:32px 24px;box-sizing:border-box}.err-inner{max-width:780px;width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:48px;flex-wrap:wrap}.err-left{flex:1 1 320px;min-width:260px}.g-logo{font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.1;margin-bottom:22px;user-select:none}.g-b{color:#4285f4}.g-r{color:#ea4335}.g-y{color:#fbbc05}.g-g{color:#34a853}.err-code{font-size:16px;font-weight:700;color:#222222;margin-bottom:14px}.err-code span{font-weight:400;color:#555555}.err-msg{font-size:14px;line-height:1.55;color:#222222;margin:0 0 12px 0}.err-sub{font-size:13px;color:#777777;margin:0}.err-right{flex:0 0 260px;display:flex;align-items:center;justify-content:center}.robot-box{width:250px;height:210px;display:flex;align-items:center;justify-content:center;position:relative}.robot-box img{max-width:100%;max-height:100%;object-fit:contain;display:block}.robot-svg{width:240px;height:200px;display:block}</style></head><body data-f001-view="1"><div class="err-page" data-f001-view="1"><div class="err-inner" data-f001-view="1"><div class="err-left" data-f001-view="1"><div class="g-logo" data-f001-view="1"><span class="g-b">G</span><span class="g-r">o</span><span class="g-y">o</span><span class="g-b">g</span><span class="g-g">l</span><span class="g-r">e</span></div><div class="err-code" data-f001-view="1">F001. <span>That’s an error.</span></div><p class="err-msg" data-f001-view="1">Access blocked by system security or missing valid boot key. This connection has been terminated to protect the portal.</p><p class="err-sub" data-f001-view="1">That’s all we know.</p></div><div class="err-right" data-f001-view="1"><div class="robot-box" data-f001-view="1"><img src="https://www.google.com/images/errors/robot.png" referrerpolicy="no-referrer" alt="Broken Robot" onload="if(this.naturalWidth<80){this.style.display='none';this.nextElementSibling.style.display='block';}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><svg class="robot-svg" style="display:none" viewBox="0 0 240 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Broken Robot"><line x1="126" y1="20" x2="126" y2="42" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/><circle cx="126" cy="16" r="4.5" stroke="#3b82f6" stroke-width="2.5"/><rect x="102" y="42" width="48" height="36" rx="8" stroke="#3b82f6" stroke-width="2.5"/><circle cx="116" cy="56" r="4" stroke="#3b82f6" stroke-width="2"/><circle cx="136" cy="56" r="4" stroke="#3b82f6" stroke-width="2"/><path d="M114 68 Q126 63 138 68" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/><path d="M102 58 L84 50 L74 36" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 28 L78 38 M74 26 L82 34" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/><rect x="104" y="84" width="44" height="44" rx="5" stroke="#3b82f6" stroke-width="2.5"/><path d="M148 94 L168 106 L176 122" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/><rect x="64" y="138" width="24" height="14" rx="3" stroke="#3b82f6" stroke-width="2"/><rect x="96" y="142" width="22" height="12" rx="3" stroke="#3b82f6" stroke-width="2"/><path d="M162 136 Q178 134 186 146" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/><circle cx="144" cy="148" r="6" stroke="#3b82f6" stroke-width="2"/></svg></div></div></div></div></body></html>`;
             }
             _w._0x_getF001Html = _m1;
 
@@ -83,23 +78,12 @@
                 return Boolean(_w._0x_lk);
             }
 
-            function _m3(_v) {
-                try {
-                    if (_v) sessionStorage.setItem(_kR, String(_v));
-                } catch (_) {}
-            }
-
             function _getResolvedUid() {
-                if (_w._0x_uid && /^Skynet-[A-F0-9]{8}$/i.test(String(_w._0x_uid).trim())) {
-                    return 'Skynet-' + String(_w._0x_uid).trim().slice(-8).toUpperCase();
-                }
-                try {
-                    const _st = String(localStorage.getItem(_uKey) || '').trim();
-                    if (/^Skynet-[A-F0-9]{8}$/i.test(_st)) {
-                        return 'Skynet-' + _st.slice(-8).toUpperCase();
-                    }
-                } catch (_) {}
-                return '';
+                const _raw = String(
+                    _w._0x_uid ||
+                    (function() { try { return localStorage.getItem(_uKey) || sessionStorage.getItem(_uKey) || ''; } catch (_) { return ''; } })()
+                ).trim();
+                return _signedUidRx.test(_raw) ? ('Skynet-' + _raw.slice(-8).toUpperCase()) : '';
             }
 
             function _getResolvedFp() {
@@ -112,25 +96,15 @@
             }
 
             function _m4(_v) {
-                const _rs = _v || (function() {
-                    try { return sessionStorage.getItem(_kR) || _d0([70,48,48,49,95,83,69,78,68,50,95,71,65,84,69,87,65,89]); } catch (_) { return _d0([70,48,48,49,95,83,69,78,68,50,95,71,65,84,69,87,65,89]); }
-                })();
-                _m3(_rs);
+                const _rs = String(_v || _d0([70,48,48,49,95,83,69,78,68,50,95,71,65,84,69,87,65,89]));
                 if (_w._0x_bl_sent) return;
                 _w._0x_bl_sent = true;
 
                 const _uid = _getResolvedUid();
                 const _fp = _getResolvedFp();
-                const _vid = _w._0x_vid || (function() { try { return sessionStorage.getItem(_vKey) || ''; } catch (_) { return ''; } })() || _d0([78,79,95,86,73,68]);
+                const _vid = _w._0x_vid || (function() { try { return sessionStorage.getItem(_vKey) || ''; } catch (_) { return ''; } })() || '';
                 const _ip = _w._0x_cached_ip || '';
                 const _isp = _w._0x_cached_isp || '';
-                const _cInfo = Object.assign({}, _w._0x_clientInfo || {}, {
-                    uid: _uid,
-                    vid: _vid,
-                    fingerprint: _fp,
-                    clientIp: _ip,
-                    isp: _isp
-                });
 
                 try {
                     const _p = {
@@ -138,17 +112,17 @@
                         code: _d0([70,51,48,51]),
                         uid: _uid,
                         fingerprint: _fp,
-                        clientInfo: _cInfo,
                         vid: _vid,
                         clientIp: _ip,
                         isp: _isp,
                         pageUrl: _w.location.href,
-                        details: `[${_d0([83,75,89,78,69,84,95,70,48,48,49,95,83,69,78,68,50])}] Reason: ${_rs} | UID: ${_uid || 'NONE'} | FP: ${_fp || 'NONE'} | IP: ${_ip || 'NONE'}`
+                        details: `[${_d0([83,75,89,78,69,84,95,70,48,48,49,95,83,69,78,68,50])}] Reason: ${_rs}`
                     };
+                    const _bodyStr = JSON.stringify(_p);
                     if (navigator.sendBeacon) {
-                        navigator.sendBeacon(_u0, new Blob([JSON.stringify(_p)], { type: 'text/plain' }));
+                        navigator.sendBeacon(_u0, new Blob([_bodyStr], { type: 'text/plain;charset=utf-8' }));
                     } else {
-                        fetch(_u0, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(_p), keepalive: true }).catch(() => {});
+                        fetch(_u0, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: _bodyStr, keepalive: true }).catch(() => {});
                     }
                 } catch (_) {}
             }
@@ -163,7 +137,12 @@
             }
 
             function _m6(_r) {
+                if (_w._0x_lk) return;
                 _w._0x_lk = true;
+                if (_observer) {
+                    try { _observer.disconnect(); } catch (_) {}
+                    _observer = null;
+                }
                 _m4(_r);
                 try { _d.open(); _d.write(_m1()); _d.close(); } catch (_) { _w.location.href = 'about:blank'; }
                 _m5();
@@ -179,17 +158,18 @@
                 if (_n.closest && _n.closest('[data-f001-view="1"]')) return false;
                 const _g = (_n.tagName || '').toUpperCase();
                 if (!['SCRIPT', 'IFRAME', 'EMBED', 'OBJECT'].includes(_g)) return false;
-                const _r = (_n.getAttribute('src') || '').toLowerCase();
+                const _r = String(_n.getAttribute('src') || _n.getAttribute('data') || '').trim().toLowerCase();
+                if (/^(javascript|vbscript|data|blob):/i.test(_r)) return true;
                 if (['chrome-extension://', 'moz-extension://', 'safari-extension://', 'extension://'].some(_x => _r.includes(_x))) return true;
                 if (_g === 'SCRIPT' && _r && !_r.startsWith(_o0.toLowerCase()) && !_r.startsWith('/') && !_r.startsWith('./')) {
-                    const _a = ['https://script.google.com', 'https://script.googleusercontent.com', 'https://accounts.google.com', 'https://api.ipify.org', 'https://ipapi.co', 'https://api.my-ip.io'];
+                    const _a = ['https://script.google.com/', 'https://script.googleusercontent.com/', 'https://accounts.google.com/', 'https://api.ipify.org/', 'https://ipapi.co/', 'https://api.my-ip.io/'];
                     if (!_a.some(_h => _r.startsWith(_h))) return true;
                 }
                 return false;
             }
 
             try {
-                const _o = new MutationObserver(_ms => {
+                _observer = new MutationObserver(_ms => {
                     if (_w._0x_lk) { _m5(); return; }
                     for (const _x of _ms) {
                         for (const _y of _x.addedNodes) {
@@ -201,7 +181,7 @@
                         }
                     }
                 });
-                _o.observe(_d.documentElement, { childList: true, subtree: true });
+                _observer.observe(_d.documentElement, { childList: true, subtree: true });
             } catch (_) {}
         })(window, document);
     </script>
@@ -314,10 +294,11 @@
             const _vKey = _c([100,105,97,103,95,112,114,111,98,101,95,115,105,103]);
             const _fKey = _c([115,107,121,110,101,116,95,100,101,118,105,99,101,95,102,112]);
             const _ALLOWED_DOMAIN = '@tshcmc.edu.vn';
+            const _signedUidRx = /^Skynet-[A-F0-9]{8}$/i;
 
-            let _gateAllowed = false;
             let _authPopupWin = null;
             let _authPopupTimer = null;
+            let _submitInFlight = false;
             let _origBtnHtml = null;
             let _origBtnDisabled = null;
             let _origBtnPointer = null;
@@ -387,11 +368,10 @@
 
             function _isAllowedSchoolEmail(_email) {
                 const _clean = String(_email || '').trim().toLowerCase();
-                if (!_clean || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(_clean)) return false;
-                return _clean.endsWith(_ALLOWED_DOMAIN);
+                return Boolean(_clean && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(_clean) && _clean.endsWith(_ALLOWED_DOMAIN));
             }
 
-            function _validateTokenClaims(_token, _expectedEmail) {
+            function _quickCheckToken(_token, _expectedEmail) {
                 const _tk = String(_token || '').trim();
                 if (!_tk || _tk.split('.').length !== 3) {
                     return { ok: false, email: '', reason: '無效的登入憑證格式' };
@@ -415,9 +395,6 @@
                         email: _claimEmail || String(_expectedEmail || '').trim(),
                         reason: `請使用學校官方信箱（${_ALLOWED_DOMAIN}）登入`
                     };
-                }
-                if (_expectedEmail && String(_expectedEmail).trim().toLowerCase() !== _finalEmail) {
-                    return { ok: false, email: _finalEmail, reason: '登入信箱與憑證不相符' };
                 }
                 return { ok: true, email: _finalEmail, reason: '' };
             }
@@ -445,16 +422,22 @@
             }
 
             function _getUid() {
-                if (_w._0x_uid && /^Skynet-[A-F0-9]{8}$/i.test(String(_w._0x_uid).trim())) {
-                    return 'Skynet-' + String(_w._0x_uid).trim().slice(-8).toUpperCase();
+                const _raw = String(
+                    _w._0x_uid ||
+                    (function() { try { return localStorage.getItem(_uKey) || sessionStorage.getItem(_uKey) || ''; } catch (_) { return ''; } })()
+                ).trim();
+                return _signedUidRx.test(_raw) ? ('Skynet-' + _raw.slice(-8).toUpperCase()) : '';
+            }
+
+            function _applyUid(_id) {
+                if (_id && typeof _id === 'string' && _signedUidRx.test(_id.trim())) {
+                    const _z = 'Skynet-' + _id.trim().slice(-8).toUpperCase();
+                    _w._0x_uid = _z;
+                    try {
+                        localStorage.setItem(_uKey, _z);
+                        sessionStorage.setItem(_uKey, _z);
+                    } catch (_) {}
                 }
-                try {
-                    const _st = String(localStorage.getItem(_uKey) || '').trim();
-                    if (/^Skynet-[A-F0-9]{8}$/i.test(_st)) {
-                        return 'Skynet-' + _st.slice(-8).toUpperCase();
-                    }
-                } catch (_) {}
-                return '';
             }
 
             function _getFp() {
@@ -496,7 +479,7 @@
                 return true;
             }
 
-            function _s1() {
+            function _loadSavedAuth() {
                 try {
                     const _rw = localStorage.getItem(_sk);
                     if (!_rw) return null;
@@ -505,21 +488,18 @@
                     const _tk = String(_nd.token || '').trim();
                     const _em = String(_nd.email || '').trim().toLowerCase();
                     if (!_tk) return null;
-                    const _chk = _validateTokenClaims(_tk, _em);
+                    const _chk = _quickCheckToken(_tk, _em);
                     if (!_chk.ok) {
                         localStorage.removeItem(_sk);
                         return null;
                     }
-                    return {
-                        token: _tk,
-                        email: _chk.email
-                    };
+                    return { token: _tk, email: _chk.email };
                 } catch (_) {
                     return null;
                 }
             }
 
-            function _s2() {
+            function _consumeHashToken() {
                 const _hs = _w.location.hash ? _w.location.hash.substring(1) : '';
                 if (!_hs) return false;
                 const _pm = new URLSearchParams(_hs);
@@ -527,7 +507,7 @@
                 _w.history.replaceState(null, '', _w.location.pathname + _w.location.search);
                 if (!_tk) return false;
 
-                const _chk = _validateTokenClaims(_tk, '');
+                const _chk = _quickCheckToken(_tk, '');
                 if (!_chk.ok) {
                     if (_w.opener && !_w.opener.closed && _w.opener !== _w) {
                         try {
@@ -556,17 +536,14 @@
                 }
 
                 try {
-                    localStorage.setItem(_sk, JSON.stringify({
-                        token: _tk,
-                        email: _chk.email
-                    }));
+                    localStorage.setItem(_sk, JSON.stringify({ token: _tk, email: _chk.email }));
                     return true;
                 } catch (_) {
                     return false;
                 }
             }
 
-            function _s3(_em, _hasToken) {
+            function _renderLoggedInState(_em, _hasToken) {
                 if (_w._0x_lk) return;
                 const _cleanEm = String(_em || '').trim().toLowerCase();
                 if (!_hasToken || !_isAllowedSchoolEmail(_cleanEm)) {
@@ -582,17 +559,15 @@
 
                 if (_lp) _lp.style.display = 'none';
                 if (_ui) _ui.style.display = 'block';
-                if (_le) {
-                    _le.textContent = _cleanEm;
-                }
-                if (_sb) {
+                if (_le) _le.textContent = _cleanEm;
+                if (_sb && !_submitInFlight) {
                     _sb.disabled = false;
                     _sb.textContent = '確認送出';
                 }
             }
 
             function _applyPopupToken(_tk, _em) {
-                const _chk = _validateTokenClaims(_tk, _em);
+                const _chk = _quickCheckToken(_tk, _em);
                 if (!_chk.ok) {
                     try { localStorage.removeItem(_sk); } catch (_) {}
                     _setLoginButtonLoading(false);
@@ -600,13 +575,21 @@
                     return false;
                 }
                 try {
-                    localStorage.setItem(_sk, JSON.stringify({
-                        token: String(_tk).trim(),
-                        email: _chk.email
-                    }));
+                    localStorage.setItem(_sk, JSON.stringify({ token: String(_tk).trim(), email: _chk.email }));
                 } catch (_) {}
-                _s3(_chk.email, true);
+                _renderLoggedInState(_chk.email, true);
                 return true;
+            }
+
+            function _clearAuthPopup() {
+                if (_authPopupTimer) {
+                    clearInterval(_authPopupTimer);
+                    _authPopupTimer = null;
+                }
+                if (_authPopupWin && !_authPopupWin.closed) {
+                    try { _authPopupWin.close(); } catch (_) {}
+                }
+                _authPopupWin = null;
             }
 
             _w.addEventListener('message', function(_ev) {
@@ -615,37 +598,19 @@
                 if (!_msg || typeof _msg !== 'object') return;
 
                 if (_msg.type === 'TSSC_GOOGLE_AUTH_TOKEN' && _msg.id_token) {
-                    if (_authPopupTimer) { clearInterval(_authPopupTimer); _authPopupTimer = null; }
-                    if (_authPopupWin && !_authPopupWin.closed) {
-                        try { _authPopupWin.close(); } catch (_) {}
-                    }
-                    _authPopupWin = null;
+                    _clearAuthPopup();
                     _applyPopupToken(_msg.id_token, _msg.email || '');
                 } else if (_msg.type === 'TSSC_GOOGLE_AUTH_ERROR') {
-                    if (_authPopupTimer) { clearInterval(_authPopupTimer); _authPopupTimer = null; }
-                    if (_authPopupWin && !_authPopupWin.closed) {
-                        try { _authPopupWin.close(); } catch (_) {}
-                    }
-                    _authPopupWin = null;
+                    _clearAuthPopup();
                     _setLoginButtonLoading(false);
                     alert(_msg.error || `請使用學校官方信箱（${_ALLOWED_DOMAIN}）登入`);
                 }
             });
 
-            async function _checkBootGateAndSync() {
+            async function _verifyBootCodeWithBackend() {
                 if (!_checkHoneypot()) return false;
                 const _bootCode = _consumeUrlBootCode();
-                const _pageUrl = _w.location.href;
-                const _uid = _getUid();
-                const _fp = _getFp();
-                const _vid = _getVid();
-                const _ip = _w._0x_cached_ip || '';
-                const _isp = _w._0x_cached_isp || '';
-
-                if (!_bootCode) {
-                    _gateAllowed = true;
-                    return true;
-                }
+                if (!_bootCode) return true;
 
                 try {
                     const _res = await fetch(_ep, {
@@ -654,34 +619,26 @@
                         body: JSON.stringify({
                             action: 'unlockGlobalBoot',
                             bootCode: _bootCode,
-                            pageUrl: _pageUrl,
-                            uid: _uid,
-                            fingerprint: _fp,
-                            vid: _vid,
-                            clientIp: _ip,
-                            isp: _isp
+                            pageUrl: _w.location.href,
+                            uid: _getUid(),
+                            fingerprint: _getFp(),
+                            vid: _getVid(),
+                            clientIp: _w._0x_cached_ip || '',
+                            isp: _w._0x_cached_isp || ''
                         })
                     });
                     const _dt = await _res.json();
                     _w._0x_bootCode = '';
 
                     if (_w._0x_lk) return false;
-
-                    if (_dt && _dt.uid && /^Skynet-[A-F0-9]{8}$/i.test(String(_dt.uid).trim())) {
-                        _w._0x_uid = String(_dt.uid).trim().toUpperCase();
-                        try { localStorage.setItem(_uKey, _w._0x_uid); } catch (_) {}
-                    }
+                    if (_dt && _dt.uid) _applyUid(_dt.uid);
 
                     if (_dt && (_dt.blocked === true || _dt.code === 'ERR_BLOCKED' || _dt.code === 'ERR_URL_BLOCKED')) {
-                        _gateAllowed = false;
                         _lockPage('F001_BOOT_BLOCKED');
                         return false;
                     }
-
-                    _gateAllowed = true;
                     return true;
                 } catch (_) {
-                    _gateAllowed = true;
                     return true;
                 }
             }
@@ -714,17 +671,16 @@
                 }
 
                 _authPopupWin = _win;
-                if (_authPopupTimer) clearInterval(_authPopupTimer);
+                _clearAuthPopup();
+                _authPopupWin = _win;
                 _authPopupTimer = setInterval(() => {
                     try {
                         if (!_authPopupWin || _authPopupWin.closed) {
-                            clearInterval(_authPopupTimer);
-                            _authPopupTimer = null;
-                            _authPopupWin = null;
-                            _s2();
-                            const _ad = _s1();
+                            _clearAuthPopup();
+                            _consumeHashToken();
+                            const _ad = _loadSavedAuth();
                             if (_ad && _ad.token && _isAllowedSchoolEmail(_ad.email)) {
-                                _s3(_ad.email, true);
+                                _renderLoggedInState(_ad.email, true);
                             } else {
                                 _setLoginButtonLoading(false);
                             }
@@ -736,10 +692,7 @@
                                 const _pm = new URLSearchParams(_h);
                                 const _tk = String(_pm.get(_c([105,100,95,116,111,107,101,110])) || '').trim();
                                 if (_tk) {
-                                    clearInterval(_authPopupTimer);
-                                    _authPopupTimer = null;
-                                    try { _authPopupWin.close(); } catch (_) {}
-                                    _authPopupWin = null;
+                                    _clearAuthPopup();
                                     _applyPopupToken(_tk, '');
                                 }
                             }
@@ -782,16 +735,16 @@
 
             _w.addEventListener('load', async function() {
                 if (!_checkHoneypot()) return;
-                const _gateOk = await _checkBootGateAndSync();
+                const _gateOk = await _verifyBootCodeWithBackend();
                 if (!_gateOk || _w._0x_lk) return;
 
-                if (_s2()) {
+                if (_consumeHashToken()) {
                     location.reload();
                     return;
                 }
-                const _ad = _s1();
+                const _ad = _loadSavedAuth();
                 if (_ad && _ad.token && _isAllowedSchoolEmail(_ad.email)) {
-                    _s3(_ad.email, true);
+                    _renderLoggedInState(_ad.email, true);
                 }
             });
 
@@ -806,8 +759,7 @@
                             redirect: 'follow'
                         });
                         const _txt = await _rs.text();
-                        const _dt = JSON.parse(_txt);
-                        return _dt;
+                        return JSON.parse(_txt);
                     } catch (_e) {
                         _lastErr = _e;
                         if (_attempt === 0) {
@@ -822,16 +774,17 @@
             if (_fm) {
                 _fm.addEventListener('submit', async function(_ev) {
                     _ev.preventDefault();
-                    if (!_checkHoneypot()) return;
+                    if (_submitInFlight || !_checkHoneypot()) return;
 
-                    const _ad = _s1();
-                    const _chk = _ad ? _validateTokenClaims(_ad.token, _ad.email) : { ok: false, reason: '' };
+                    const _ad = _loadSavedAuth();
+                    const _chk = _ad ? _quickCheckToken(_ad.token, _ad.email) : { ok: false, reason: '' };
                     if (!_ad || !_ad.token || !_chk.ok) {
                         alert((_chk && _chk.reason) || `請先完成學校官方信箱（${_ALLOWED_DOMAIN}）登入驗證`);
                         return;
                     }
 
                     const _sb = _d.getElementById(_c([115,117,98,109,105,116,66,116,110]));
+                    _submitInFlight = true;
                     if (_sb) {
                         _sb.disabled = true;
                         _sb.textContent = '處理中，請稍候...';
@@ -861,13 +814,13 @@
                         email: _chk.email,
                         uid: _uid,
                         fingerprint: _fp,
-                        clientInfo: Object.assign({}, _w._0x_clientInfo || {}, {
+                        clientInfo: {
                             uid: _uid,
                             vid: _vid,
                             fingerprint: _fp,
                             clientIp: _ip,
                             isp: _isp
-                        }),
+                        },
                         vid: _vid,
                         clientIp: _ip,
                         isp: _isp,
@@ -880,30 +833,30 @@
 
                     try {
                         const _dt = await _postFeedbackWithRetry(_bd);
+                        if (_dt && _dt.uid) _applyUid(_dt.uid);
+
                         if (_dt && _dt.success) {
                             const _srvEmail = String((_dt.email || _chk.email || '')).trim().toLowerCase();
                             try {
-                                localStorage.setItem(_sk, JSON.stringify({
-                                    token: _ad.token,
-                                    email: _srvEmail
-                                }));
+                                localStorage.setItem(_sk, JSON.stringify({ token: _ad.token, email: _srvEmail }));
                             } catch (_) {}
                             alert('投遞成功！感謝您的建言，學生會將盡快回覆');
                             _fm.reset();
                             _w.location.href = _c([105,110,100,101,120,46,104,116,109,108]);
+                        } else if (_dt && (_dt.blocked === true || _dt.code === 'ERR_BLOCKED')) {
+                            _lockPage('F001_BLOCKED');
                         } else {
                             const _errMsg = (_dt && (_dt.error || _dt.message || _dt.code)) || '伺服器錯誤';
                             alert('投遞失敗：' + _errMsg);
-                            if (_sb) {
-                                _sb.disabled = false;
-                                _sb.textContent = '確認送出';
-                            }
                         }
                     } catch (_) {
                         alert('連線失敗，請稍後再試！');
-                        if (_sb) {
-                            _sb.disabled = false;
-                            _sb.textContent = '確認送出';
+                    } finally {
+                        _submitInFlight = false;
+                        const _sbNow = _d.getElementById(_c([115,117,98,109,105,116,66,116,110]));
+                        if (_sbNow && !_w._0x_lk) {
+                            _sbNow.disabled = false;
+                            _sbNow.textContent = '確認送出';
                         }
                     }
                 });
