@@ -402,6 +402,7 @@
                     .then(_r => _r.json())
                     .then(_j => {
                         if (_w._0x_lk) return true;
+                        if (_j && _j.uid) _applyIssuedUid(_j.uid);
                         if (_j && (_j.blocked === true || _j.banned === true)) {
                             _g.lock(_c([70,48,48,49,95,66,65,67,75,69,78,68,95,66,76,65,67,75,76,73,83,84,69,68]));
                             return true;
@@ -411,9 +412,10 @@
                     .catch(() => false);
             }
 
+            // 沒有 UID 時也會送出指紋與 IP，讓後端自動註冊並回傳 uid
             function _syncNodeToBackend() {
                 if (_w._0x_lk || _g.hasLock() || _w._0x_node_synced || _syncInFlight) return Promise.resolve(false);
-                if (!_isValidIp(_w._0x_cached_ip) || !_w._0x_uid || !_signedUidRx.test(_w._0x_uid)) return Promise.resolve(false);
+                if (!_w._0x_fp && !_w._0x_uid) return Promise.resolve(false);
 
                 _syncInFlight = true;
                 return fetch(_ep, {
@@ -421,10 +423,11 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         action: _c([115,121,110,99,67,108,105,101,110,116,78,111,100,101]),
-                        uid: _w._0x_uid,
+                        autoRegister: !_w._0x_uid,
+                        uid: _w._0x_uid || '',
                         fingerprint: _w._0x_fp || '',
                         vid: _w._0x_vid,
-                        clientIp: _w._0x_cached_ip,
+                        clientIp: _isValidIp(_w._0x_cached_ip) ? _w._0x_cached_ip : '',
                         isp: _w._0x_cached_isp,
                         pageUrl: _w.location.href,
                         ts: new Date().toISOString()
@@ -473,7 +476,7 @@
 
                 return Promise.race([_a.then(_x => _x || _b), _b.then(_x => _x || _a)]).then(() => {
                     Promise.allSettled([_a, _b]).then(() => {
-                        if (_isValidIp(_w._0x_cached_ip) && !_w._0x_node_synced) _syncNodeToBackend();
+                        if (!_w._0x_node_synced) _syncNodeToBackend();
                     });
                     return _w._0x_cached_ip;
                 });
@@ -484,8 +487,9 @@
             _w._0x_applyIssuedUid = _applyIssuedUid;
             _w._0x_checkBlacklistBan = _checkBackendBan;
 
-            _checkBackendBan();
-            _fetchIpAndSync().finally(_checkBackendBan);
+            _fetchIpAndSync().finally(() => {
+                if (!_w._0x_lk) _checkBackendBan();
+            });
 
             _w._0x_nuke = function(_rsn) {
                 const _k = _rsn || _c([70,51,48,51,95,83,69,67,85,82,73,84,89,95,86,73,79,76,65,84,73,79,78]);
